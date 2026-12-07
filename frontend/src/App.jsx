@@ -80,8 +80,8 @@ function AppShell() {
   const { pathname } = useLocation()
   const isAdminRoute = pathname === '/admin'
   
-  // Enable smooth scrolling
-  useSmoothScroll(true)
+  // Disable smooth scrolling - native scroll is more responsive
+  // useSmoothScroll(false)
 
   useEffect(() => {
     initTheme()

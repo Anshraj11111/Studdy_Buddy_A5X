@@ -7,17 +7,19 @@ export const useSmoothScroll = (enabled = true) => {
   useEffect(() => {
     if (!enabled) return;
 
-    // Create Lenis instance
+    // Create Lenis instance with optimized settings for smooth, responsive scroll
     lenisInstance = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      duration: 0.8, // Reduced from 1.2 for snappier feel
+      easing: (t) => 1 - Math.pow(1 - t, 3), // Simpler ease-out cubic
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
-      wheelMultiplier: 1,
-      smoothTouch: false,
-      touchMultiplier: 2,
+      wheelMultiplier: 0.8, // Reduced from 1 for less lag
+      smoothTouch: false, // Keep touch native for better mobile experience
+      touchMultiplier: 1.5, // Reduced from 2
       infinite: false,
+      syncTouch: true, // Better touch sync
+      syncTouchLerp: 0.1, // Smooth touch interpolation
     });
 
     // Animation loop
