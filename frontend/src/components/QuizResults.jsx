@@ -25,17 +25,60 @@ export default function QuizResults() {
   const [filterStatus, setFilterStatus] = useState('all'); // all, passed, failed
   const [selectedAttempt, setSelectedAttempt] = useState(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
+  
+  // Lecture-wise filter states
+  const [courses, setCourses] = useState([]);
+  const [modules, setModules] = useState([]);
+  const [lectures, setLectures] = useState([]);
+  const [selectedCourse, setSelectedCourse] = useState('');
+  const [selectedModule, setSelectedModule] = useState('');
+  const [selectedLecture, setSelectedLecture] = useState('');
 
   useEffect(() => {
     fetchData();
+    fetchCourses();
   }, []);
+
+  useEffect(() => {
+    if (selectedCourse) {
+      fetchModules(selectedCourse);
+    } else {
+      setModules([]);
+      setLectures([]);
+      setSelectedModule('');
+      setSelectedLecture('');
+    }
+  }, [selectedCourse]);
+
+  useEffect(() => {
+    if (selectedModule) {
+      fetchLectures(selectedModule);
+    } else {
+      setLectures([]);
+      setSelectedLecture('');
+    }
+  }, [selectedModule]);
+
+  useEffect(() => {
+    // Fetch filtered attempts when lecture is selected
+    if (selectedLecture) {
+      fetchData();
+    }
+  }, [selectedLecture]);
 
   const fetchData = async () => {
     try {
       setLoading(true);
+      const params = { limit: 100 };
+      
+      // Add filters if selected
+      if (selectedLecture) params.lectureId = selectedLecture;
+      else if (selectedModule) params.moduleId = selectedModule;
+      else if (selectedCourse) params.courseId = selectedCourse;
+      
       const [attemptsRes, statsRes] = await Promise.all([
-        adminAPI.getQuizAttempts({ limit: 100 }),
-        adminAPI.getQuizStats(),
+        adminAPI.getQuizAttempts(params),
+        adminAPI.getQuizStats(params),
       ]);
 
       setAttempts(attemptsRes.data?.data?.attempts || []);
@@ -45,6 +88,33 @@ export default function QuizResults() {
       alert('Failed to load quiz results');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchCourses = async () => {
+    try {
+      const res = await adminAPI.getCourses({ limit: 100 });
+      setCourses(res.data?.data?.courses || []);
+    } catch (err) {
+      console.error('Error fetching courses:', err);
+    }
+  };
+
+  const fetchModules = async (courseId) => {
+    try {
+      const res = await adminAPI.getCourseModules(courseId);
+      setModules(res.data?.data?.modules || []);
+    } catch (err) {
+      console.error('Error fetching modules:', err);
+    }
+  };
+
+  const fetchLectures = async (moduleId) => {
+    try {
+      const res = await adminAPI.getModuleLectures(moduleId);
+      setLectures(res.data?.data?.resources || []);
+    } catch (err) {
+      console.error('Error fetching lectures:', err);
     }
   };
 
@@ -191,6 +261,112 @@ export default function QuizResults() {
         </button>
       </div>
 
+      {/* Lecture-wise Filter */}
+      <div className="rounded-xl p-4 border" style={{ background: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}>
+        <div className="flex items-center gap-2 mb-3">
+          <BookOpen size={20} style={{ color: '#818cf8' }} />
+          <h3 className="font-semibold" style={{ color: 'var(--text-primary)' }}>Filter by Lecture</h3>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Course Selector */}
+          <div>
+            <label className="block text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
+              Select Course
+            </label>
+            <select
+              value={selectedCourse}
+              onChange={(e) => {
+                setSelectedCourse(e.target.value);
+                setSelectedModule('');
+                setSelectedLecture('');
+              }}
+              className="w-full px-4 py-2.5 rounded-lg cursor-pointer font-medium outline-none border"
+              style={{ 
+                background: '#1e293b',
+                borderColor: 'var(--border-primary)',
+                color: 'var(--text-primary)'
+              }}
+            >
+              <option value="" style={{ background: '#1e293b', color: '#fff' }}>All Courses</option>
+              {courses.map((course) => (
+                <option key={course._id} value={course._id} style={{ background: '#1e293b', color: '#fff' }}>
+                  {course.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Module Selector */}
+          <div>
+            <label className="block text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
+              Select Module
+            </label>
+            <select
+              value={selectedModule}
+              onChange={(e) => {
+                setSelectedModule(e.target.value);
+                setSelectedLecture('');
+              }}
+              disabled={!selectedCourse}
+              className="w-full px-4 py-2.5 rounded-lg cursor-pointer font-medium outline-none border disabled:opacity-50 disabled:cursor-not-allowed"
+              style={{ 
+                background: '#1e293b',
+                borderColor: 'var(--border-primary)',
+                color: 'var(--text-primary)'
+              }}
+            >
+              <option value="" style={{ background: '#1e293b', color: '#fff' }}>All Modules</option>
+              {modules.map((module) => (
+                <option key={module._id} value={module._id} style={{ background: '#1e293b', color: '#fff' }}>
+                  {module.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Lecture Selector */}
+          <div>
+            <label className="block text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
+              Select Lecture
+            </label>
+            <select
+              value={selectedLecture}
+              onChange={(e) => setSelectedLecture(e.target.value)}
+              disabled={!selectedModule}
+              className="w-full px-4 py-2.5 rounded-lg cursor-pointer font-medium outline-none border disabled:opacity-50 disabled:cursor-not-allowed"
+              style={{ 
+                background: '#1e293b',
+                borderColor: 'var(--border-primary)',
+                color: 'var(--text-primary)'
+              }}
+            >
+              <option value="" style={{ background: '#1e293b', color: '#fff' }}>All Lectures</option>
+              {lectures.map((lecture) => (
+                <option key={lecture._id} value={lecture._id} style={{ background: '#1e293b', color: '#fff' }}>
+                  {lecture.title}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        
+        {/* Clear Filter Button */}
+        {(selectedCourse || selectedModule || selectedLecture) && (
+          <button
+            onClick={() => {
+              setSelectedCourse('');
+              setSelectedModule('');
+              setSelectedLecture('');
+              fetchData();
+            }}
+            className="mt-4 px-4 py-2 text-sm font-semibold rounded-lg transition"
+            style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444' }}
+          >
+            Clear Filter
+          </button>
+        )}
+      </div>
+
       {/* Empty State - Show when no attempts */}
       {(!stats || stats.totalAttempts === 0) && (
         <div className="rounded-xl p-12 text-center border" style={{ background: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}>
@@ -208,7 +384,23 @@ export default function QuizResults() {
 
       {/* Stats Cards - Only show if there are attempts */}
       {stats && stats.totalAttempts > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <>
+          {/* Selected Lecture Info */}
+          {selectedLecture && (
+            <div className="rounded-xl p-4 border" style={{ background: 'rgba(129,140,248,0.1)', borderColor: 'rgba(129,140,248,0.3)' }}>
+              <div className="flex items-center gap-2">
+                <BookOpen size={18} style={{ color: '#818cf8' }} />
+                <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+                  Showing results for:
+                </span>
+                <span style={{ color: '#818cf8' }}>
+                  {lectures.find(l => l._id === selectedLecture)?.title || 'Selected Lecture'}
+                </span>
+              </div>
+            </div>
+          )}
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="rounded-xl p-6 border" style={{ background: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}>
             <div className="flex items-center justify-between mb-2">
               <span style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Total Attempts</span>
@@ -251,7 +443,7 @@ export default function QuizResults() {
               {typeof stats.avgScore === 'number' ? stats.avgScore : 0}%
             </div>
           </div>
-        </div>
+        </>
       )}
 
       {/* Filters */}
