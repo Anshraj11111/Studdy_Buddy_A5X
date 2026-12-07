@@ -34,6 +34,29 @@ export default function QuizResults() {
   const [selectedModule, setSelectedModule] = useState('');
   const [selectedLecture, setSelectedLecture] = useState('');
 
+  // Add custom scrollbar styles
+  useEffect(() => {
+    const style = document.createElement('style');
+    style.textContent = `
+      select::-webkit-scrollbar {
+        width: 8px;
+      }
+      select::-webkit-scrollbar-track {
+        background: #0f172a;
+        border-radius: 4px;
+      }
+      select::-webkit-scrollbar-thumb {
+        background: #475569;
+        border-radius: 4px;
+      }
+      select::-webkit-scrollbar-thumb:hover {
+        background: #64748b;
+      }
+    `;
+    document.head.appendChild(style);
+    return () => document.head.removeChild(style);
+  }, []);
+
   useEffect(() => {
     fetchData();
     fetchCourses();
@@ -283,16 +306,18 @@ export default function QuizResults() {
                 setSelectedModule('');
                 setSelectedLecture('');
               }}
-              className="w-full px-4 py-2.5 rounded-lg cursor-pointer font-medium outline-none border"
+              className="w-full px-4 py-2.5 rounded-lg cursor-pointer font-medium outline-none border overflow-y-auto"
               style={{ 
                 background: '#1e293b',
                 borderColor: 'var(--border-primary)',
-                color: 'var(--text-primary)'
+                color: 'var(--text-primary)',
+                maxHeight: '200px'
               }}
+              size="1"
             >
-              <option value="" style={{ background: '#1e293b', color: '#fff' }}>All Courses</option>
+              <option value="" style={{ background: '#1e293b', color: '#fff', padding: '8px' }}>All Courses</option>
               {courses.map((course) => (
-                <option key={course._id} value={course._id} style={{ background: '#1e293b', color: '#fff' }}>
+                <option key={course._id} value={course._id} style={{ background: '#1e293b', color: '#fff', padding: '8px' }}>
                   {course.title}
                 </option>
               ))}
@@ -311,16 +336,18 @@ export default function QuizResults() {
                 setSelectedLecture('');
               }}
               disabled={!selectedCourse}
-              className="w-full px-4 py-2.5 rounded-lg cursor-pointer font-medium outline-none border disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full px-4 py-2.5 rounded-lg cursor-pointer font-medium outline-none border disabled:opacity-50 disabled:cursor-not-allowed overflow-y-auto"
               style={{ 
                 background: '#1e293b',
                 borderColor: 'var(--border-primary)',
-                color: 'var(--text-primary)'
+                color: 'var(--text-primary)',
+                maxHeight: '200px'
               }}
+              size="1"
             >
-              <option value="" style={{ background: '#1e293b', color: '#fff' }}>All Modules</option>
+              <option value="" style={{ background: '#1e293b', color: '#fff', padding: '8px' }}>All Modules</option>
               {modules.map((module) => (
-                <option key={module._id} value={module._id} style={{ background: '#1e293b', color: '#fff' }}>
+                <option key={module._id} value={module._id} style={{ background: '#1e293b', color: '#fff', padding: '8px' }}>
                   {module.title}
                 </option>
               ))}
@@ -336,16 +363,18 @@ export default function QuizResults() {
               value={selectedLecture}
               onChange={(e) => setSelectedLecture(e.target.value)}
               disabled={!selectedModule}
-              className="w-full px-4 py-2.5 rounded-lg cursor-pointer font-medium outline-none border disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full px-4 py-2.5 rounded-lg cursor-pointer font-medium outline-none border disabled:opacity-50 disabled:cursor-not-allowed overflow-y-auto"
               style={{ 
                 background: '#1e293b',
                 borderColor: 'var(--border-primary)',
-                color: 'var(--text-primary)'
+                color: 'var(--text-primary)',
+                maxHeight: '200px'
               }}
+              size="1"
             >
-              <option value="" style={{ background: '#1e293b', color: '#fff' }}>All Lectures</option>
+              <option value="" style={{ background: '#1e293b', color: '#fff', padding: '8px' }}>All Lectures</option>
               {lectures.map((lecture) => (
-                <option key={lecture._id} value={lecture._id} style={{ background: '#1e293b', color: '#fff' }}>
+                <option key={lecture._id} value={lecture._id} style={{ background: '#1e293b', color: '#fff', padding: '8px' }}>
                   {lecture.title}
                 </option>
               ))}
