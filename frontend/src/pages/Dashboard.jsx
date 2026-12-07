@@ -316,6 +316,125 @@ export default function Dashboard() {
           </div>
         </motion.div>
 
+        {/* RECENT ACTIVITY */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* My Recent Doubts */}
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <div style={{ width: "2px", height: "18px", borderRadius: "99px", background: "#6366f1" }} />
+                <h2 className="text-indigo-500 text-xs uppercase tracking-wider">// My Recent Doubts</h2>
+              </div>
+              <Link to="/doubts" className="text-xs text-indigo-500 hover:text-indigo-400 transition-colors">View All →</Link>
+            </div>
+            <div className="space-y-3">
+              {loading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i}>
+                    <ListItemSkeleton />
+                  </div>
+                ))
+              ) : doubts.length > 0 ? (
+                doubts.slice(0, 3).map((doubt, i) => (
+                  <motion.div
+                    key={doubt._id}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.6 + i * 0.1 }}
+                    whileHover={{ x: 4 }}
+                    className="rounded-lg p-4 cursor-pointer"
+                    style={{ background: "var(--bg-secondary)", border: "1px solid var(--border-primary)" }}
+                    onClick={() => navigate(`/doubts`)}
+                  >
+                    <div className="flex items-start justify-between mb-2">
+                      <h4 className="font-semibold text-sm text-theme-primary line-clamp-1">{doubt.title}</h4>
+                      <span className={`px-2 py-0.5 rounded text-xs font-medium ${
+                        doubt.status === 'resolved' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' :
+                        doubt.status === 'matched' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' :
+                        'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300'
+                      }`}>
+                        {doubt.status}
+                      </span>
+                    </div>
+                    <p className="text-theme-tertiary text-xs line-clamp-2 mb-2">{doubt.description}</p>
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded text-xs" style={{ background: "#e0e7ff", color: "#6366f1" }}>
+                        {doubt.topic}
+                      </span>
+                      <span className="text-theme-tertiary text-xs">
+                        {new Date(doubt.createdAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                  </motion.div>
+                ))
+              ) : (
+                <div className="rounded-lg p-8 text-center" style={{ background: "var(--bg-secondary)", border: "1px solid var(--border-primary)" }}>
+                  <MessageSquare size={32} className="mx-auto mb-2 text-indigo-500 opacity-50" />
+                  <p className="text-theme-secondary text-sm">No doubts yet</p>
+                  <Link to="/doubts/new" className="text-xs text-indigo-500 hover:text-indigo-400 mt-2 inline-block">
+                    Post your first doubt →
+                  </Link>
+                </div>
+              )}
+            </div>
+          </motion.div>
+
+          {/* My Communities */}
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <div style={{ width: "2px", height: "18px", borderRadius: "99px", background: "#8b5cf6" }} />
+                <h2 className="text-purple-500 text-xs uppercase tracking-wider">// My Communities</h2>
+              </div>
+              <Link to="/communities" className="text-xs text-purple-500 hover:text-purple-400 transition-colors">View All →</Link>
+            </div>
+            <div className="space-y-3">
+              {loading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i}>
+                    <ListItemSkeleton />
+                  </div>
+                ))
+              ) : communities.length > 0 ? (
+                communities.slice(0, 3).map((community, i) => (
+                  <motion.div
+                    key={community._id}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.7 + i * 0.1 }}
+                    whileHover={{ x: 4 }}
+                    className="rounded-lg p-4 cursor-pointer"
+                    style={{ background: "var(--bg-secondary)", border: "1px solid var(--border-primary)" }}
+                    onClick={() => navigate(`/communities`)}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 text-white font-bold" style={{ background: "linear-gradient(135deg, #8b5cf6, #a78bfa)" }}>
+                        {community.name?.charAt(0).toUpperCase() || 'C'}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-semibold text-sm text-theme-primary mb-1 line-clamp-1">{community.name}</h4>
+                        <p className="text-theme-tertiary text-xs line-clamp-2 mb-2">{community.description}</p>
+                        <div className="flex items-center gap-2 text-xs text-theme-tertiary">
+                          <Users size={12} />
+                          <span>{community.memberCount || 0} members</span>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))
+              ) : (
+                <div className="rounded-lg p-8 text-center" style={{ background: "var(--bg-secondary)", border: "1px solid var(--border-primary)" }}>
+                  <Users size={32} className="mx-auto mb-2 text-purple-500 opacity-50" />
+                  <p className="text-theme-secondary text-sm">No communities yet</p>
+                  <Link to="/communities" className="text-xs text-purple-500 hover:text-purple-400 mt-2 inline-block">
+                    Explore communities →
+                  </Link>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        </div>
+
       </div>
 
       {/* MATCH MODAL */}
