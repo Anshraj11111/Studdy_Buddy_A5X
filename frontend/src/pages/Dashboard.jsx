@@ -8,7 +8,7 @@ import Button from '../components/Button'
 import Navbar from '../components/Navbar'
 import CountUp from '../components/CountUp'
 import { StatCardSkeleton, ListItemSkeleton } from '../components/Skeleton'
-import Reveal, { StaggerContainer, StaggerItem } from '../components/Reveal'
+import Reveal from '../components/Reveal'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   MessageSquare, Users, BookOpen, Zap, TrendingUp, X, MessageCircle,
@@ -245,7 +245,7 @@ export default function Dashboard() {
         </div>
 
         {/* STATS */}
-        <StaggerContainer className="grid grid-cols-2 lg:grid-cols-4 gap-4" staggerDelay={0.08}>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {loading ? (
             // Show skeletons while loading
             Array.from({ length: 4 }).map((_, i) => (
@@ -257,7 +257,7 @@ export default function Dashboard() {
             stats.map((stat, i) => {
               const Icon = stat.icon
               return (
-                <StaggerItem key={i}>
+                <div key={i}>
                   <motion.div whileHover={{ y: -5, scale: 1.02, transition: { duration: 0.2 } }}>
                     <div className="rounded-lg p-4 relative overflow-hidden group h-[160px] flex flex-col" style={{ background: "var(--bg-secondary)", border: "1px solid var(--border-primary)" }}>
                       <div className="flex items-start justify-between mb-3">
@@ -277,11 +277,11 @@ export default function Dashboard() {
                       </div>
                     </div>
                   </motion.div>
-                </StaggerItem>
+                </div>
               )
             })
           )}
-        </StaggerContainer>
+        </div>
 
         {/* QUICK ACTIONS */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
