@@ -153,8 +153,23 @@ export default function QuizResults() {
         </button>
       </div>
 
-      {/* Stats Cards */}
-      {stats && (
+      {/* Empty State - Show when no attempts */}
+      {(!stats || stats.totalAttempts === 0) && (
+        <div className="rounded-xl p-12 text-center border" style={{ background: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}>
+          <div className="w-20 h-20 mx-auto mb-4 rounded-full flex items-center justify-center" style={{ background: 'rgba(129,140,248,0.1)' }}>
+            <BarChart3 size={40} style={{ color: '#818cf8' }} />
+          </div>
+          <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
+            No Quiz Attempts Yet
+          </h3>
+          <p style={{ color: 'var(--text-secondary)' }}>
+            Quiz results and analytics will appear here once students start taking quizzes.
+          </p>
+        </div>
+      )}
+
+      {/* Stats Cards - Only show if there are attempts */}
+      {stats && stats.totalAttempts > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="rounded-xl p-6 border" style={{ background: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}>
             <div className="flex items-center justify-between mb-2">
