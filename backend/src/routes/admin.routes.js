@@ -64,6 +64,15 @@ const adminAuth = (req, res, next) => {
   if (!secret || secret !== expected) {
     return res.status(401).json({ success: false, error: { message: 'Unauthorized' } });
   }
+  
+  // Set a mock admin user object with a valid ObjectId for routes that need req.user
+  // Using a fixed ObjectId that represents the admin system user
+  req.user = {
+    _id: '000000000000000000000000', // Valid ObjectId format (24 hex chars)
+    role: 'admin',
+    name: 'Admin User'
+  };
+  
   next();
 };
 

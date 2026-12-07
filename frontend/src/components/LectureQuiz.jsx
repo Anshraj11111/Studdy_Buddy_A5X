@@ -448,20 +448,29 @@ export default function LectureQuiz({ lecture, onClose }) {
         >
           {/* Header */}
           <div className="flex justify-between items-start mb-6">
-            <div>
+            <div className="flex-1">
               <h2 className="text-2xl font-bold text-slate-900">{quiz.title}</h2>
               {quiz.description && (
                 <p className="text-sm text-slate-600 mt-1">{quiz.description}</p>
               )}
             </div>
-            {timeLeft !== null && (
-              <div className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold ${
-                timeLeft < 60 ? 'bg-red-100 text-red-600' : 'bg-indigo-100 text-indigo-600'
-              }`}>
-                <Clock size={18} />
-                {formatTime(timeLeft)}
-              </div>
-            )}
+            <div className="flex items-center gap-3">
+              {timeLeft !== null && (
+                <div className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold ${
+                  timeLeft < 60 ? 'bg-red-100 text-red-600' : 'bg-indigo-100 text-indigo-600'
+                }`}>
+                  <Clock size={18} />
+                  {formatTime(timeLeft)}
+                </div>
+              )}
+              <button
+                onClick={onClose}
+                className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
+                title="Close Quiz"
+              >
+                <X size={24} className="text-slate-600" />
+              </button>
+            </div>
           </div>
 
           {/* Progress bar */}
