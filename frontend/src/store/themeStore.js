@@ -13,11 +13,62 @@ const useThemeStore = create(
         set({ isInitialized: true });
       },
       
-      toggleTheme: () => {
-        set((state) => {
-          const newTheme = state.theme === 'dark' ? 'light' : 'dark';
-          document.documentElement.setAttribute('data-theme', newTheme);
-          return { theme: newTheme };
+      toggleTheme: (event) => {
+        // Check if View Transitions API is supported
+        if (!document.startViewTransition) {
+          // Fallback for browsers without View Transitions support
+          set((state) => {
+            const newTheme = state.theme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            return { theme: newTheme };
+          });
+          return;
+        }
+
+        // Get click position for circular reveal animation
+        let x = 0;
+        let y = 0;
+        if (event && event.clientX && event.clientY) {
+          x = event.clientX;
+          y = event.clientY;
+        } else {
+          // Fallback to center if no event
+          x = window.innerWidth / 2;
+          y = window.innerHeight / 2;
+        }
+
+        // Calculate the radius for the circular reveal
+        const endRadius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y)
+        );
+
+        // Start the view transition
+        const transition = document.startViewTransition(() => {
+          set((state) => {
+            const newTheme = state.theme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            return { theme: newTheme };
+          });
+        });
+
+        // Add custom circular reveal animation
+        transition.ready.then(() => {
+          const clipPath = [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+          ];
+
+          document.documentElement.animate(
+            {
+              clipPath: clipPath,
+            },
+            {
+              duration: 500,
+              easing: 'ease-in-out',
+              pseudoElement: '::view-transition-new(root)',
+            }
+          );
         });
       },
       

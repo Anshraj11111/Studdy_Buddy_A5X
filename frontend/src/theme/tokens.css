@@ -21,6 +21,18 @@
   /* Borders */
   --border: #e5e7eb;
   --border-light: rgba(0,0,0,0.06);
+  --border-lighter: rgba(0,0,0,0.04);
+  
+  /* Color Token Names for Components */
+  --color-bg-primary: #f6f7fb;
+  --color-bg-secondary: #ffffff;
+  --color-bg-tertiary: #f1f3f9;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
+  --color-border: #e5e7eb;
+  --color-border-light: rgba(0,0,0,0.06);
+  --color-border-lighter: rgba(0,0,0,0.04);
   
   /* Accent (Primary Brand Color) - Single unified accent */
   --accent: #6366f1;
@@ -85,6 +97,18 @@
   /* Borders */
   --border: #26264d;
   --border-light: rgba(255,255,255,0.08);
+  --border-lighter: rgba(255,255,255,0.05);
+  
+  /* Color Token Names for Components */
+  --color-bg-primary: #0b0b1e;
+  --color-bg-secondary: #13132b;
+  --color-bg-tertiary: #1b1b3a;
+  --color-text-primary: #ecebfa;
+  --color-text-secondary: #b4b3d0;
+  --color-text-muted: #a3a3c2;
+  --color-border: #26264d;
+  --color-border-light: rgba(255,255,255,0.08);
+  --color-border-lighter: rgba(255,255,255,0.05);
   
   /* Accent (Lighter in dark mode for better contrast) */
   --accent: #818cf8;

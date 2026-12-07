@@ -6,6 +6,7 @@ import { useThemeStore } from './store/themeStore'
 import { useNotificationStore } from './store/notificationStore'
 import { initSocket, disconnectSocket, onNotification, offNotification } from './services/socket'
 import { setupPushNotifications, teardownPushNotifications } from './services/pushNotification'
+import { useSmoothScroll } from './hooks/useSmoothScroll'
 import Navbar from './components/Navbar'
 import IncomingCallModal from './components/IncomingCallModal'
 import InstallPWA from './components/InstallPWA'
@@ -78,6 +79,9 @@ function AppShell() {
   const { fetch: fetchNotifications, addNew } = useNotificationStore()
   const { pathname } = useLocation()
   const isAdminRoute = pathname === '/admin'
+  
+  // Enable smooth scrolling
+  useSmoothScroll(true)
 
   useEffect(() => {
     initTheme()

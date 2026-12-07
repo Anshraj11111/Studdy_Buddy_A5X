@@ -337,8 +337,12 @@ export const getSecureVideoUrl = async (req, res) => {
       });
     }
     
+    // ✅ MENTOR - Automatic free access to all courses
+    if (req.user.role === 'mentor') {
+      console.log(`✅ MENTOR ACCESS - User ${req.user._id} (${req.user.name}) accessing course: ${course._id}`);
+    } 
     // ✅ FREE COURSE - Allow access to all authenticated users
-    if (course.isFree) {
+    else if (course.isFree) {
       console.log(`✅ FREE COURSE ACCESS - User ${req.user._id} accessing course: ${course._id}`);
     } else {
       // Check if user has premium access (with payment verification)

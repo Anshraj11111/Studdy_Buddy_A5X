@@ -6,11 +6,15 @@ export default function ThemeToggle() {
   const { theme, toggleTheme } = useThemeStore();
   const isDark = theme === 'dark';
 
+  const handleToggle = (e) => {
+    toggleTheme(e);
+  };
+
   return (
     <motion.button
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
-      onClick={toggleTheme}
+      onClick={handleToggle}
       className="relative flex items-center justify-center w-10 h-10 rounded-full transition-all"
       style={{
         background: isDark 
