@@ -104,6 +104,7 @@ export default function QuizResults() {
   const fetchModules = async (courseId) => {
     try {
       const res = await adminAPI.getCourseModules(courseId);
+      console.log('Modules fetched for course', courseId, ':', res.data?.data?.modules);
       setModules(res.data?.data?.modules || []);
     } catch (err) {
       console.error('Error fetching modules:', err);
@@ -113,7 +114,8 @@ export default function QuizResults() {
   const fetchLectures = async (moduleId) => {
     try {
       const res = await adminAPI.getModuleLectures(moduleId);
-      setLectures(res.data?.data?.resources || []);
+      console.log('Lectures fetched for module', moduleId, ':', res.data?.data);
+      setLectures(res.data?.data?.lectures || []);
     } catch (err) {
       console.error('Error fetching lectures:', err);
     }
