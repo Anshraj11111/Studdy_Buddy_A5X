@@ -16,7 +16,7 @@ const CountUp = ({
   const [hasAnimated, setHasAnimated] = useState(false);
 
   useEffect(() => {
-    if (isInView && !hasAnimated) {
+    if (isInView && !hasAnimated && end > 0) { // Only animate if end value is greater than 0
       setHasAnimated(true);
       let startTime;
       let animationFrame;
@@ -47,6 +47,13 @@ const CountUp = ({
       };
     }
   }, [isInView, end, duration, hasAnimated]);
+
+  // Update count immediately if end changes after animation
+  useEffect(() => {
+    if (hasAnimated && end !== count) {
+      setCount(end);
+    }
+  }, [end, hasAnimated, count]);
 
   const formatNumber = (num) => {
     const fixed = num.toFixed(decimals);

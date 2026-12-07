@@ -267,7 +267,7 @@ export default function Dashboard() {
                             <span className="text-theme-secondary text-xs">{stat.label}</span>
                           </div>
                           <div className="text-3xl font-bold text-theme-primary">
-                            <CountUp end={stat.value} duration={1.5} />
+                            <CountUp key={stat.value} end={stat.value} duration={1.5} />
                           </div>
                         </div>
                         {/* Removed fake trend percentages - only show if real data exists */}
