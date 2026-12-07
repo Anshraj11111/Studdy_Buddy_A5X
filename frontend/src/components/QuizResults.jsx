@@ -13,6 +13,7 @@ import {
   Download,
   TrendingUp,
   BarChart3,
+  Trash2,
 } from 'lucide-react';
 import { adminAPI } from '../services/api';
 
@@ -55,6 +56,43 @@ export default function QuizResults() {
     } catch (err) {
       console.error('Error fetching attempt detail:', err);
       alert('Failed to load attempt details');
+    }
+  };
+
+  const handleDeleteAttempt = async (attemptId) => {
+    if (!confirm('Are you sure you want to delete this quiz attempt? This action cannot be undone.')) {
+      return;
+    }
+
+    try {
+      await adminAPI.deleteQuizAttempt(attemptId);
+      
+      // Remove the deleted attempt from state immediately
+      setAttempts(prevAttempts => prevAttempts.filter(attempt => attempt._id !== attemptId));
+      
+      // Update stats
+      if (stats) {
+        const deletedAttempt = attempts.find(a => a._id === attemptId);
+        if (deletedAttempt) {
+          const newTotalAttempts = stats.totalAttempts - 1;
+          const newPassedAttempts = deletedAttempt.isPassed ? stats.passedAttempts - 1 : stats.passedAttempts;
+          const newFailedAttempts = deletedAttempt.isPassed ? stats.failedAttempts : stats.failedAttempts - 1;
+          const newPassRate = newTotalAttempts > 0 ? (newPassedAttempts / newTotalAttempts) * 100 : 0;
+          
+          setStats({
+            ...stats,
+            totalAttempts: newTotalAttempts,
+            passedAttempts: newPassedAttempts,
+            failedAttempts: newFailedAttempts,
+            passRate: Math.round(newPassRate * 100) / 100,
+          });
+        }
+      }
+      
+      alert('Quiz attempt deleted successfully');
+    } catch (err) {
+      console.error('Error deleting attempt:', err);
+      alert('Failed to delete quiz attempt');
     }
   };
 
@@ -341,14 +379,25 @@ export default function QuizResults() {
                       </div>
                     </td>
                     <td className="p-4 text-center">
-                      <button
-                        onClick={() => viewAttemptDetail(attempt._id)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 text-white rounded-lg transition text-sm font-semibold"
-                        style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}
-                      >
-                        <Eye size={14} />
-                        View
-                      </button>
+                      <div className="flex items-center justify-center gap-2">
+                        <button
+                          onClick={() => viewAttemptDetail(attempt._id)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-white rounded-lg transition text-sm font-semibold hover:opacity-90"
+                          style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}
+                          title="View Details"
+                        >
+                          <Eye size={14} />
+                          View
+                        </button>
+                        <button
+                          onClick={() => handleDeleteAttempt(attempt._id)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-white rounded-lg transition text-sm font-semibold hover:opacity-90"
+                          style={{ background: 'linear-gradient(135deg,#ef4444,#dc2626)' }}
+                          title="Delete Attempt"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
