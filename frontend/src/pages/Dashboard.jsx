@@ -79,12 +79,15 @@ export default function Dashboard() {
     }
   }, [user])
 
+  // Recalculate stats when data changes
   const stats = [
     { icon: MessageSquare, label: 'Active Doubts', value: doubts.length, color: '#6366f1', spark: [2,4,3,7,5,8,6,9,7,10] },
     { icon: Users, label: 'Communities', value: communities.length, color: '#8b5cf6', spark: [1,3,2,5,4,6,5,8,6,9] },
     { icon: Target, label: 'Resolved', value: doubts.filter(d => d.status === 'resolved').length, color: '#06b6d4', spark: [3,2,5,4,8,6,9,7,11,9] },
-    { icon: Flame, label: 'XP Points', value: user?.xp || 0, color: '#f59e0b', spark: [1,2,1,4,3,6,5,8,7,10] },
+    { icon: Flame, label: 'XP Points', value: user?.xp ?? 0, color: '#f59e0b', spark: [1,2,1,4,3,6,5,8,7,10] },
   ]
+
+  console.log('Dashboard Stats:', { userXP: user?.xp, doubtsCount: doubts.length, communitiesCount: communities.length });
 
   const getXPLevel = (xp) => {
     // Define level thresholds
