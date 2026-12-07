@@ -93,8 +93,9 @@ export default function QuizResults() {
 
   const fetchCourses = async () => {
     try {
-      const res = await adminAPI.getCourses({ limit: 100 });
+      const res = await adminAPI.getAllCourses({ limit: 100 });
       setCourses(res.data?.data?.courses || []);
+      console.log('Courses fetched:', res.data?.data?.courses);
     } catch (err) {
       console.error('Error fetching courses:', err);
     }
