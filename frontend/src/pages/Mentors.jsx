@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
+import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Star, MessageCircle, Video, Loader2, AlertCircle, Search, UserCircle2, Clock, Award, Zap, X } from 'lucide-react'
 import { mentorAPI, roomAPI } from '../services/api'
 import Navbar from '../components/Navbar'
 import { CardSkeleton } from '../components/Skeleton'
-import { StaggerContainer, StaggerItem } from '../components/Reveal'
 import { setupOnlineTracking, getSocket } from '../services/socket'
 import SEO from '../components/SEO'
 
@@ -30,6 +30,8 @@ const SKILL_COLORS = {
 
 export default function Mentors() {
   const navigate = useNavigate()
+  const hasFetched = useRef(false)
+  const [renderKey, setRenderKey] = useState(0)
   const [mentors, setMentors] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -46,64 +48,34 @@ export default function Mentors() {
     setupOnlineTracking((updatedSet) => setOnlineUsers(new Set(updatedSet)))
   }, [])
 
+  // Nuclear option: fetch immediately on mount, no dependencies
   useEffect(() => {
-    const timer = setTimeout(() => { fetchMentors() }, 200)
-    return () => clearTimeout(timer)
+    if (!hasFetched.current) {
+      hasFetched.current = true
+      fetchMentors()
+    }
   }, [])
 
   const fetchMentors = async () => {
-    console.log('[Mentors] ===== fetchMentors START =====')
-    console.log('[Mentors] Current loading state:', loading)
-    
-    setLoading(true)
-    setError(null)
-    console.log('[Mentors] Set loading = true')
-    
     try {
+      setLoading(true)
+      setError(null)
+      
       const res = await mentorAPI.getAll()
-      console.log('[Mentors] ===== API RESPONSE START =====')
-      console.log('[Mentors] Full response object:', res)
-      console.log('[Mentors] res.data:', res.data)
-      console.log('[Mentors] res.data type:', typeof res.data)
-      console.log('[Mentors] res.data.success:', res.data?.success)
-      console.log('[Mentors] res.data.data:', res.data?.data)
-      console.log('[Mentors] res.data.data.mentors:', res.data?.data?.mentors)
-      console.log('[Mentors] ===== API RESPONSE END =====')
+      const mentorsArray = res.data?.data?.mentors || res.data?.mentors || []
       
-      // Extract mentors array - try all possible paths
-      let mentorsArray = []
-      
-      if (res.data?.data?.mentors && Array.isArray(res.data.data.mentors)) {
-        mentorsArray = res.data.data.mentors
-        console.log('[Mentors] ✅ Found mentors at res.data.data.mentors')
-      } else if (res.data?.mentors && Array.isArray(res.data.mentors)) {
-        mentorsArray = res.data.mentors
-        console.log('[Mentors] ✅ Found mentors at res.data.mentors')
-      } else if (res.data?.data && Array.isArray(res.data.data)) {
-        mentorsArray = res.data.data
-        console.log('[Mentors] ✅ Found mentors at res.data.data (array)')
-      } else {
-        console.error('[Mentors] ❌ Could not find mentors array in response')
-        console.log('[Mentors] Response structure:', JSON.stringify(res.data, null, 2))
-      }
-      
-      console.log('[Mentors] mentorsArray:', mentorsArray)
-      console.log('[Mentors] mentorsArray.length:', mentorsArray.length)
-      console.log('[Mentors] Is Array?', Array.isArray(mentorsArray))
-      
-      console.log('[Mentors] Calling setMentors with', mentorsArray.length, 'mentors')
-      setMentors(mentorsArray)
-      console.log('[Mentors] ✅ setMentors called')
-      
+      // Force synchronous state update
+      flushSync(() => {
+        setMentors(mentorsArray)
+        setLoading(false)
+        setRenderKey(prev => prev + 1) // Force re-render
+      })
     } catch (err) {
-      console.error('[Mentors] ❌ Fetch error:', err)
-      console.error('[Mentors] Error details:', err.message)
-      setError('Failed to load mentors. Please try again.')
-    } finally {
-      console.log('[Mentors] FINALLY block - setting loading = false')
-      setLoading(false)
-      console.log('[Mentors] ✅ setLoading(false) called')
-      console.log('[Mentors] ===== fetchMentors END =====')
+      console.error('[Mentors] Fetch error:', err)
+      flushSync(() => {
+        setError('Failed to load mentors. Please try again.')
+        setLoading(false)
+      })
     }
   }
 
@@ -125,22 +97,21 @@ export default function Mentors() {
     finally { setConnecting(null) }
   }
 
-  const filteredMentors = mentors.filter(m => {
-    const matchesTopic = selectedTopic === 'all' || (m.skills && m.skills.includes(selectedTopic))
-    const matchesSearch = !searchQuery ||
-      m.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      m.skills?.some(s => s.toLowerCase().includes(searchQuery.toLowerCase()))
-    return matchesTopic && matchesSearch
-  })
-  
-  // Debug logs on every render
-  console.log('[Mentors RENDER] mentors:', mentors.length)
-  console.log('[Mentors RENDER] filteredMentors:', filteredMentors.length)
-  console.log('[Mentors RENDER] loading:', loading)
-  console.log('[Mentors RENDER] error:', error)
+  // Calculate filtered mentors directly in render
+  // Calculate filtered mentors directly in render
+  let filteredMentors = []
+  if (mentors.length > 0) {
+    filteredMentors = mentors.filter(m => {
+      const matchesTopic = selectedTopic === 'all' || (m.skills && m.skills.includes(selectedTopic))
+      const matchesSearch = !searchQuery ||
+        m.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        m.skills?.some(s => s.toLowerCase().includes(searchQuery.toLowerCase()))
+      return matchesTopic && matchesSearch
+    })
+  }
 
   return (
-    <div className="flex flex-col min-h-screen" style={{ background: 'var(--bg-primary)' }}>
+    <div key={`mentors-${renderKey}`} className="flex flex-col min-h-screen" style={{ background: 'var(--bg-primary)' }}>
       <SEO
         title="Expert Mentors — Robotics & IoT"
         description="Connect with expert Robotics, IoT and AI mentors on Studdy Buddy. Get guidance, resolve technical doubts and accelerate your learning with A5X Industries."
@@ -226,17 +197,15 @@ export default function Mentors() {
 
         {/* Loading */}
         {loading ? (
-          <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" staggerDelay={0.1}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {Array.from({ length: 8 }).map((_, i) => (
-              <StaggerItem key={i}>
-                <CardSkeleton />
-              </StaggerItem>
+              <CardSkeleton key={i} />
             ))}
-          </StaggerContainer>
+          </div>
         ) : filteredMentors.length > 0 ? (
-          <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" staggerDelay={0.06}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {filteredMentors.map((mentor, index) => (
-              <StaggerItem key={mentor._id}>
+              <div key={mentor._id}>
                 <motion.div
                   whileHover={{ y: -12, scale: 1.03, transition: { duration: 0.4 } }}
                   className="group relative rounded-xl overflow-hidden transition-all hover:shadow-2xl card-hover container-glow border-glow fade-in-delay-1"
@@ -362,9 +331,9 @@ export default function Mentors() {
                   </div>
                 </div>
               </motion.div>
-            </StaggerItem>
+            </div>
             ))}
-          </StaggerContainer>
+          </div>
         ) : !error && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-24">
             <div className="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-4"

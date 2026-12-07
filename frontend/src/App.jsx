@@ -16,6 +16,7 @@ import InstallPWA from './components/InstallPWA'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
 import ForgotPassword from './pages/ForgotPassword'
+import Mentors from './pages/Mentors' // Eager load - critical page
 
 // All other pages — lazy loaded
 const Landing           = lazy(() => import('./pages/Landing'))
@@ -31,7 +32,7 @@ const Profile           = lazy(() => import('./pages/Profile'))
 const Chats             = lazy(() => import('./pages/Chats'))
 const Chat              = lazy(() => import('./pages/Chat'))
 const VideoCall         = lazy(() => import('./pages/VideoCall'))
-const Mentors           = lazy(() => import('./pages/Mentors'))
+// Mentors now eager loaded above
 const AIBot             = lazy(() => import('./pages/AIBot'))
 const Settings          = lazy(() => import('./pages/Settings'))
 const AdminPanel        = lazy(() => import('./pages/AdminPanel'))
