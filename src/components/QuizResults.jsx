@@ -13,6 +13,7 @@ import {
   Download,
   TrendingUp,
   BarChart3,
+  Trash2,
 } from 'lucide-react';
 import { adminAPI } from '../services/api';
 
@@ -55,6 +56,43 @@ export default function QuizResults() {
     } catch (err) {
       console.error('Error fetching attempt detail:', err);
       alert('Failed to load attempt details');
+    }
+  };
+
+  const handleDeleteAttempt = async (attemptId) => {
+    if (!confirm('Are you sure you want to delete this quiz attempt? This action cannot be undone.')) {
+      return;
+    }
+
+    try {
+      await adminAPI.deleteQuizAttempt(attemptId);
+      
+      // Remove the deleted attempt from state immediately
+      setAttempts(prevAttempts => prevAttempts.filter(attempt => attempt._id !== attemptId));
+      
+      // Update stats
+      if (stats) {
+        const deletedAttempt = attempts.find(a => a._id === attemptId);
+        if (deletedAttempt) {
+          const newTotalAttempts = stats.totalAttempts - 1;
+          const newPassedAttempts = deletedAttempt.isPassed ? stats.passedAttempts - 1 : stats.passedAttempts;
+          const newFailedAttempts = deletedAttempt.isPassed ? stats.failedAttempts : stats.failedAttempts - 1;
+          const newPassRate = newTotalAttempts > 0 ? (newPassedAttempts / newTotalAttempts) * 100 : 0;
+          
+          setStats({
+            ...stats,
+            totalAttempts: newTotalAttempts,
+            passedAttempts: newPassedAttempts,
+            failedAttempts: newFailedAttempts,
+            passRate: Math.round(newPassRate * 100) / 100,
+          });
+        }
+      }
+      
+      alert('Quiz attempt deleted successfully');
+    } catch (err) {
+      console.error('Error deleting attempt:', err);
+      alert('Failed to delete quiz attempt');
     }
   };
 
@@ -153,15 +191,32 @@ export default function QuizResults() {
         </button>
       </div>
 
-      {/* Stats Cards */}
-      {stats && (
+      {/* Empty State - Show when no attempts */}
+      {(!stats || stats.totalAttempts === 0) && (
+        <div className="rounded-xl p-12 text-center border" style={{ background: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}>
+          <div className="w-20 h-20 mx-auto mb-4 rounded-full flex items-center justify-center" style={{ background: 'rgba(129,140,248,0.1)' }}>
+            <BarChart3 size={40} style={{ color: '#818cf8' }} />
+          </div>
+          <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
+            No Quiz Attempts Yet
+          </h3>
+          <p style={{ color: 'var(--text-secondary)' }}>
+            Quiz results and analytics will appear here once students start taking quizzes.
+          </p>
+        </div>
+      )}
+
+      {/* Stats Cards - Only show if there are attempts */}
+      {stats && stats.totalAttempts > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="rounded-xl p-6 border" style={{ background: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}>
             <div className="flex items-center justify-between mb-2">
               <span style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Total Attempts</span>
               <Trophy style={{ color: '#818cf8' }} size={24} />
             </div>
-            <div className="text-3xl font-bold" style={{ color: 'var(--text-primary)' }}>{stats.totalAttempts}</div>
+            <div className="text-3xl font-bold" style={{ color: 'var(--text-primary)' }}>
+              {typeof stats.totalAttempts === 'number' ? stats.totalAttempts : 0}
+            </div>
           </div>
 
           <div className="rounded-xl p-6 border" style={{ background: 'var(--bg-card)', borderColor: 'rgba(16,185,129,0.3)' }}>
@@ -169,8 +224,12 @@ export default function QuizResults() {
               <span style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Passed</span>
               <CheckCircle className="text-green-500" size={24} />
             </div>
-            <div className="text-3xl font-bold text-green-500">{stats.passedAttempts}</div>
-            <div className="text-sm mt-1" style={{ color: 'var(--text-tertiary)' }}>{stats.passRate}% pass rate</div>
+            <div className="text-3xl font-bold text-green-500">
+              {typeof stats.passedAttempts === 'number' ? stats.passedAttempts : 0}
+            </div>
+            <div className="text-sm mt-1" style={{ color: 'var(--text-tertiary)' }}>
+              {typeof stats.passRate === 'number' ? stats.passRate : 0}% pass rate
+            </div>
           </div>
 
           <div className="rounded-xl p-6 border" style={{ background: 'var(--bg-card)', borderColor: 'rgba(239,68,68,0.3)' }}>
@@ -178,7 +237,9 @@ export default function QuizResults() {
               <span style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Failed</span>
               <XCircle className="text-red-500" size={24} />
             </div>
-            <div className="text-3xl font-bold text-red-500">{stats.failedAttempts}</div>
+            <div className="text-3xl font-bold text-red-500">
+              {typeof stats.failedAttempts === 'number' ? stats.failedAttempts : 0}
+            </div>
           </div>
 
           <div className="rounded-xl p-6 border" style={{ background: 'var(--bg-card)', borderColor: 'rgba(59,130,246,0.3)' }}>
@@ -186,7 +247,9 @@ export default function QuizResults() {
               <span style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Avg Score</span>
               <TrendingUp className="text-blue-500" size={24} />
             </div>
-            <div className="text-3xl font-bold text-blue-500">{stats.avgScore}%</div>
+            <div className="text-3xl font-bold text-blue-500">
+              {typeof stats.avgScore === 'number' ? stats.avgScore : 0}%
+            </div>
           </div>
         </div>
       )}
@@ -287,7 +350,9 @@ export default function QuizResults() {
                       </div>
                     </td>
                     <td className="p-4 text-center">
-                      <div className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>{attempt.score}%</div>
+                      <div className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
+                        {typeof attempt.score === 'object' ? attempt.score?.percentage || 0 : attempt.score}%
+                      </div>
                     </td>
                     <td className="p-4 text-center">
                       {attempt.isPassed ? (
@@ -314,14 +379,25 @@ export default function QuizResults() {
                       </div>
                     </td>
                     <td className="p-4 text-center">
-                      <button
-                        onClick={() => viewAttemptDetail(attempt._id)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 text-white rounded-lg transition text-sm font-semibold"
-                        style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}
-                      >
-                        <Eye size={14} />
-                        View
-                      </button>
+                      <div className="flex items-center justify-center gap-2">
+                        <button
+                          onClick={() => viewAttemptDetail(attempt._id)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-white rounded-lg transition text-sm font-semibold hover:opacity-90"
+                          style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}
+                          title="View Details"
+                        >
+                          <Eye size={14} />
+                          View
+                        </button>
+                        <button
+                          onClick={() => handleDeleteAttempt(attempt._id)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-white rounded-lg transition text-sm font-semibold hover:opacity-90"
+                          style={{ background: 'linear-gradient(135deg,#ef4444,#dc2626)' }}
+                          title="Delete Attempt"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -426,7 +502,9 @@ export default function QuizResults() {
                   <div>
                     <span className="text-slate-600 text-sm">Score:</span>
                     <div className="text-2xl font-bold text-slate-900">
-                      {selectedAttempt.score}%
+                      {typeof selectedAttempt.score === 'object' 
+                        ? selectedAttempt.score?.percentage || 0 
+                        : selectedAttempt.score}%
                     </div>
                   </div>
                   <div>
