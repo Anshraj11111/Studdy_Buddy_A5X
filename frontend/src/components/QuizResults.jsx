@@ -443,6 +443,7 @@ export default function QuizResults() {
               {typeof stats.avgScore === 'number' ? stats.avgScore : 0}%
             </div>
           </div>
+          </div>
         </>
       )}
 
