@@ -1,12 +1,11 @@
-import { useEffect, useState, useLayoutEffect } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { flushSync } from 'react-dom'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Star, MessageCircle, Video, Loader2, AlertCircle, Search, UserCircle2, Clock, Award, Zap, X } from 'lucide-react'
 import { mentorAPI, roomAPI } from '../services/api'
 import Navbar from '../components/Navbar'
 import { CardSkeleton } from '../components/Skeleton'
-import { StaggerContainer, StaggerItem } from '../components/Reveal'
 import { setupOnlineTracking, getSocket } from '../services/socket'
 import SEO from '../components/SEO'
 
@@ -31,7 +30,8 @@ const SKILL_COLORS = {
 
 export default function Mentors() {
   const navigate = useNavigate()
-  const location = useLocation()
+  const hasFetched = useRef(false)
+  const [renderKey, setRenderKey] = useState(0)
   const [mentors, setMentors] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -48,14 +48,13 @@ export default function Mentors() {
     setupOnlineTracking((updatedSet) => setOnlineUsers(new Set(updatedSet)))
   }, [])
 
-  useLayoutEffect(() => {
-    // Reset state on route change
-    setMentors([])
-    setLoading(true)
-    setError(null)
-    
-    fetchMentors()
-  }, [location.pathname])
+  // Nuclear option: fetch immediately on mount, no dependencies
+  useEffect(() => {
+    if (!hasFetched.current) {
+      hasFetched.current = true
+      fetchMentors()
+    }
+  }, [])
 
   const fetchMentors = async () => {
     try {
@@ -65,10 +64,11 @@ export default function Mentors() {
       const res = await mentorAPI.getAll()
       const mentorsArray = res.data?.data?.mentors || res.data?.mentors || []
       
-      // Force synchronous state update to ensure render happens immediately
+      // Force synchronous state update
       flushSync(() => {
         setMentors(mentorsArray)
         setLoading(false)
+        setRenderKey(prev => prev + 1) // Force re-render
       })
     } catch (err) {
       console.error('[Mentors] Fetch error:', err)
@@ -97,16 +97,21 @@ export default function Mentors() {
     finally { setConnecting(null) }
   }
 
-  const filteredMentors = mentors.filter(m => {
-    const matchesTopic = selectedTopic === 'all' || (m.skills && m.skills.includes(selectedTopic))
-    const matchesSearch = !searchQuery ||
-      m.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      m.skills?.some(s => s.toLowerCase().includes(searchQuery.toLowerCase()))
-    return matchesTopic && matchesSearch
-  })
+  // Calculate filtered mentors directly in render
+  // Calculate filtered mentors directly in render
+  let filteredMentors = []
+  if (mentors.length > 0) {
+    filteredMentors = mentors.filter(m => {
+      const matchesTopic = selectedTopic === 'all' || (m.skills && m.skills.includes(selectedTopic))
+      const matchesSearch = !searchQuery ||
+        m.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        m.skills?.some(s => s.toLowerCase().includes(searchQuery.toLowerCase()))
+      return matchesTopic && matchesSearch
+    })
+  }
 
   return (
-    <div className="flex flex-col min-h-screen" style={{ background: 'var(--bg-primary)' }}>
+    <div key={`mentors-${renderKey}`} className="flex flex-col min-h-screen" style={{ background: 'var(--bg-primary)' }}>
       <SEO
         title="Expert Mentors — Robotics & IoT"
         description="Connect with expert Robotics, IoT and AI mentors on Studdy Buddy. Get guidance, resolve technical doubts and accelerate your learning with A5X Industries."
@@ -192,17 +197,15 @@ export default function Mentors() {
 
         {/* Loading */}
         {loading ? (
-          <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" staggerDelay={0.1}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {Array.from({ length: 8 }).map((_, i) => (
-              <StaggerItem key={i}>
-                <CardSkeleton />
-              </StaggerItem>
+              <CardSkeleton key={i} />
             ))}
-          </StaggerContainer>
+          </div>
         ) : filteredMentors.length > 0 ? (
-          <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" staggerDelay={0.06}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {filteredMentors.map((mentor, index) => (
-              <StaggerItem key={mentor._id}>
+              <div key={mentor._id}>
                 <motion.div
                   whileHover={{ y: -12, scale: 1.03, transition: { duration: 0.4 } }}
                   className="group relative rounded-xl overflow-hidden transition-all hover:shadow-2xl card-hover container-glow border-glow fade-in-delay-1"
@@ -328,9 +331,9 @@ export default function Mentors() {
                   </div>
                 </div>
               </motion.div>
-            </StaggerItem>
+            </div>
             ))}
-          </StaggerContainer>
+          </div>
         ) : !error && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-24">
             <div className="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-4"
