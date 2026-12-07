@@ -156,7 +156,7 @@ export default function Dashboard() {
       <div style={{ position: "fixed", inset: 0, zIndex: 1, background: isDark ? "rgba(0, 0, 0, 0.3)" : "rgba(255, 255, 255, 0.2)" }} />
 
       {/* Main content */}
-      <div className="relative flex-1 mt-16 px-3 sm:px-4 py-3 sm:py-5 space-y-3 sm:space-y-4 overflow-x-hidden max-w-7xl mx-auto w-full" style={{ zIndex: 5 }}>
+      <div className="relative flex-1 mt-16 px-3 sm:px-4 py-3 sm:py-5 space-y-2 overflow-x-hidden max-w-7xl mx-auto w-full" style={{ zIndex: 5 }}>
 
         {/* HERO */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
