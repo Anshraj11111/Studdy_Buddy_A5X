@@ -1,6 +1,6 @@
 // Service Worker for Studdy Buddy PWA
-const CACHE_NAME = 'studdy-buddy-v1.0.7' // Incremented to clear old cache
-const RUNTIME_CACHE = 'studdy-buddy-runtime-v3'
+const CACHE_NAME = 'studdy-buddy-v1.0.8' // Incremented to force cache refresh
+const RUNTIME_CACHE = 'studdy-buddy-runtime-v4'
 
 // Assets to cache on install
 const PRECACHE_ASSETS = [
