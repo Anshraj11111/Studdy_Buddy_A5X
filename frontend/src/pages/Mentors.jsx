@@ -37,8 +37,8 @@ export default function Mentors() {
   const [selectedTopic, setSelectedTopic] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [onlineUsers, setOnlineUsers] = useState(new Set())
-  const [selectedImage, setSelectedImage] = useState(null) // For image modal
-  const [imageErrors, setImageErrors] = useState(new Set()) // Track failed image loads
+  const [selectedImage, setSelectedImage] = useState(null)
+  const [imageErrors, setImageErrors] = useState(new Set())
 
   useEffect(() => {
     const socket = getSocket()
@@ -52,20 +52,58 @@ export default function Mentors() {
   }, [])
 
   const fetchMentors = async () => {
+    console.log('[Mentors] ===== fetchMentors START =====')
+    console.log('[Mentors] Current loading state:', loading)
+    
+    setLoading(true)
+    setError(null)
+    console.log('[Mentors] Set loading = true')
+    
     try {
-      setLoading(true)
-      setError(null)
       const res = await mentorAPI.getAll()
-      console.log('[Mentors] API Response:', res.data)
-      console.log('[Mentors] Mentors array:', res.data.data?.mentors)
-      const mentorsArray = res.data.data?.mentors || res.data.mentors || []
-      console.log('[Mentors] Setting mentors:', mentorsArray.length, 'mentors')
+      console.log('[Mentors] ===== API RESPONSE START =====')
+      console.log('[Mentors] Full response object:', res)
+      console.log('[Mentors] res.data:', res.data)
+      console.log('[Mentors] res.data type:', typeof res.data)
+      console.log('[Mentors] res.data.success:', res.data?.success)
+      console.log('[Mentors] res.data.data:', res.data?.data)
+      console.log('[Mentors] res.data.data.mentors:', res.data?.data?.mentors)
+      console.log('[Mentors] ===== API RESPONSE END =====')
+      
+      // Extract mentors array - try all possible paths
+      let mentorsArray = []
+      
+      if (res.data?.data?.mentors && Array.isArray(res.data.data.mentors)) {
+        mentorsArray = res.data.data.mentors
+        console.log('[Mentors] ✅ Found mentors at res.data.data.mentors')
+      } else if (res.data?.mentors && Array.isArray(res.data.mentors)) {
+        mentorsArray = res.data.mentors
+        console.log('[Mentors] ✅ Found mentors at res.data.mentors')
+      } else if (res.data?.data && Array.isArray(res.data.data)) {
+        mentorsArray = res.data.data
+        console.log('[Mentors] ✅ Found mentors at res.data.data (array)')
+      } else {
+        console.error('[Mentors] ❌ Could not find mentors array in response')
+        console.log('[Mentors] Response structure:', JSON.stringify(res.data, null, 2))
+      }
+      
+      console.log('[Mentors] mentorsArray:', mentorsArray)
+      console.log('[Mentors] mentorsArray.length:', mentorsArray.length)
+      console.log('[Mentors] Is Array?', Array.isArray(mentorsArray))
+      
+      console.log('[Mentors] Calling setMentors with', mentorsArray.length, 'mentors')
       setMentors(mentorsArray)
+      console.log('[Mentors] ✅ setMentors called')
+      
     } catch (err) {
-      console.error('[Mentors] Fetch error:', err)
+      console.error('[Mentors] ❌ Fetch error:', err)
+      console.error('[Mentors] Error details:', err.message)
       setError('Failed to load mentors. Please try again.')
     } finally {
+      console.log('[Mentors] FINALLY block - setting loading = false')
       setLoading(false)
+      console.log('[Mentors] ✅ setLoading(false) called')
+      console.log('[Mentors] ===== fetchMentors END =====')
     }
   }
 
@@ -94,6 +132,12 @@ export default function Mentors() {
       m.skills?.some(s => s.toLowerCase().includes(searchQuery.toLowerCase()))
     return matchesTopic && matchesSearch
   })
+  
+  // Debug logs on every render
+  console.log('[Mentors RENDER] mentors:', mentors.length)
+  console.log('[Mentors RENDER] filteredMentors:', filteredMentors.length)
+  console.log('[Mentors RENDER] loading:', loading)
+  console.log('[Mentors RENDER] error:', error)
 
   return (
     <div className="flex flex-col min-h-screen" style={{ background: 'var(--bg-primary)' }}>
