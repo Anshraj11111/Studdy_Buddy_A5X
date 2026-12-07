@@ -56,8 +56,13 @@ export default function Mentors() {
       setLoading(true)
       setError(null)
       const res = await mentorAPI.getAll()
-      setMentors(res.data.data.mentors || [])
+      console.log('[Mentors] API Response:', res.data)
+      console.log('[Mentors] Mentors array:', res.data.data?.mentors)
+      const mentorsArray = res.data.data?.mentors || res.data.mentors || []
+      console.log('[Mentors] Setting mentors:', mentorsArray.length, 'mentors')
+      setMentors(mentorsArray)
     } catch (err) {
+      console.error('[Mentors] Fetch error:', err)
       setError('Failed to load mentors. Please try again.')
     } finally {
       setLoading(false)
