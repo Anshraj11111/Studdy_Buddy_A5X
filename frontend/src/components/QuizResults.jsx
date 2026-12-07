@@ -161,7 +161,9 @@ export default function QuizResults() {
               <span style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Total Attempts</span>
               <Trophy style={{ color: '#818cf8' }} size={24} />
             </div>
-            <div className="text-3xl font-bold" style={{ color: 'var(--text-primary)' }}>{stats.totalAttempts}</div>
+            <div className="text-3xl font-bold" style={{ color: 'var(--text-primary)' }}>
+              {typeof stats.totalAttempts === 'number' ? stats.totalAttempts : 0}
+            </div>
           </div>
 
           <div className="rounded-xl p-6 border" style={{ background: 'var(--bg-card)', borderColor: 'rgba(16,185,129,0.3)' }}>
@@ -169,8 +171,12 @@ export default function QuizResults() {
               <span style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Passed</span>
               <CheckCircle className="text-green-500" size={24} />
             </div>
-            <div className="text-3xl font-bold text-green-500">{stats.passedAttempts}</div>
-            <div className="text-sm mt-1" style={{ color: 'var(--text-tertiary)' }}>{stats.passRate}% pass rate</div>
+            <div className="text-3xl font-bold text-green-500">
+              {typeof stats.passedAttempts === 'number' ? stats.passedAttempts : 0}
+            </div>
+            <div className="text-sm mt-1" style={{ color: 'var(--text-tertiary)' }}>
+              {typeof stats.passRate === 'number' ? stats.passRate : 0}% pass rate
+            </div>
           </div>
 
           <div className="rounded-xl p-6 border" style={{ background: 'var(--bg-card)', borderColor: 'rgba(239,68,68,0.3)' }}>
@@ -178,7 +184,9 @@ export default function QuizResults() {
               <span style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Failed</span>
               <XCircle className="text-red-500" size={24} />
             </div>
-            <div className="text-3xl font-bold text-red-500">{stats.failedAttempts}</div>
+            <div className="text-3xl font-bold text-red-500">
+              {typeof stats.failedAttempts === 'number' ? stats.failedAttempts : 0}
+            </div>
           </div>
 
           <div className="rounded-xl p-6 border" style={{ background: 'var(--bg-card)', borderColor: 'rgba(59,130,246,0.3)' }}>
@@ -186,7 +194,9 @@ export default function QuizResults() {
               <span style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Avg Score</span>
               <TrendingUp className="text-blue-500" size={24} />
             </div>
-            <div className="text-3xl font-bold text-blue-500">{stats.avgScore}%</div>
+            <div className="text-3xl font-bold text-blue-500">
+              {typeof stats.avgScore === 'number' ? stats.avgScore : 0}%
+            </div>
           </div>
         </div>
       )}
@@ -287,7 +297,9 @@ export default function QuizResults() {
                       </div>
                     </td>
                     <td className="p-4 text-center">
-                      <div className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>{attempt.score}%</div>
+                      <div className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
+                        {typeof attempt.score === 'object' ? attempt.score?.percentage || 0 : attempt.score}%
+                      </div>
                     </td>
                     <td className="p-4 text-center">
                       {attempt.isPassed ? (
@@ -426,7 +438,9 @@ export default function QuizResults() {
                   <div>
                     <span className="text-slate-600 text-sm">Score:</span>
                     <div className="text-2xl font-bold text-slate-900">
-                      {selectedAttempt.score}%
+                      {typeof selectedAttempt.score === 'object' 
+                        ? selectedAttempt.score?.percentage || 0 
+                        : selectedAttempt.score}%
                     </div>
                   </div>
                   <div>
