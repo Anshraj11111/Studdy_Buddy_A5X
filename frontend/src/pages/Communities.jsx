@@ -347,14 +347,28 @@ function CommentItem({ comment, postId, user, onUpdate }) {
 }
 
 function Avatar({ src, name, size = 9 }) {
+  const [imageError, setImageError] = useState(false)
   const palette = ['bg-indigo-500', 'bg-purple-500', 'bg-blue-500', 'bg-emerald-500', 'bg-rose-500', 'bg-amber-500']
   const bg = palette[(name?.charCodeAt(0) || 0) % palette.length]
   const sz = `w-${size} h-${size}`
-  if (src) return <img src={src} alt={name} className={`${sz} rounded-full object-cover flex-shrink-0`} style={{ boxShadow: '0 0 0 2px var(--bg-primary)' }} />
+  
+  // Show fallback if no src or image failed to load
+  if (!src || imageError) {
+    return (
+      <div className={`${sz} rounded-full ${bg} flex items-center justify-center flex-shrink-0 text-white font-bold text-sm`} style={{ boxShadow: '0 0 0 2px var(--bg-primary)' }}>
+        {name?.[0]?.toUpperCase() || '?'}
+      </div>
+    )
+  }
+  
   return (
-    <div className={`${sz} rounded-full ${bg} flex items-center justify-center flex-shrink-0 text-white font-bold text-sm`} style={{ boxShadow: '0 0 0 2px var(--bg-primary)' }}>
-      {name?.[0]?.toUpperCase() || '?'}
-    </div>
+    <img 
+      src={src} 
+      alt={name} 
+      onError={() => setImageError(true)} 
+      className={`${sz} rounded-full object-cover flex-shrink-0`} 
+      style={{ boxShadow: '0 0 0 2px var(--bg-primary)' }} 
+    />
   )
 }
 

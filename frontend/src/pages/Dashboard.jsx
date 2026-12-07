@@ -77,17 +77,45 @@ export default function Dashboard() {
   }, [user])
 
   const stats = [
-    { icon: MessageSquare, label: 'Active Doubts', value: doubts.length, change: '+12%', color: '#6366f1', spark: [2,4,3,7,5,8,6,9,7,10] },
-    { icon: Users, label: 'Communities', value: communities.length, change: '+8%', color: '#8b5cf6', spark: [1,3,2,5,4,6,5,8,6,9] },
-    { icon: Target, label: 'Resolved', value: doubts.filter(d => d.status === 'resolved').length, change: '+23%', color: '#06b6d4', spark: [3,2,5,4,8,6,9,7,11,9] },
-    { icon: Flame, label: 'XP Points', value: user?.xp || 0, change: '+45%', color: '#f59e0b', spark: [1,2,1,4,3,6,5,8,7,10] },
+    { icon: MessageSquare, label: 'Active Doubts', value: doubts.length, color: '#6366f1', spark: [2,4,3,7,5,8,6,9,7,10] },
+    { icon: Users, label: 'Communities', value: communities.length, color: '#8b5cf6', spark: [1,3,2,5,4,6,5,8,6,9] },
+    { icon: Target, label: 'Resolved', value: doubts.filter(d => d.status === 'resolved').length, color: '#06b6d4', spark: [3,2,5,4,8,6,9,7,11,9] },
+    { icon: Flame, label: 'XP Points', value: user?.xp || 0, color: '#f59e0b', spark: [1,2,1,4,3,6,5,8,7,10] },
   ]
 
   const getXPLevel = (xp) => {
-    if (xp < 100)  return { level: 'Beginner',     progress: xp,       max: 100,   bar: 'linear-gradient(90deg,#6366f1,#8b5cf6)' }
-    if (xp < 300)  return { level: 'Intermediate', progress: xp - 100, max: 200,  bar: 'linear-gradient(90deg,#8b5cf6,#a78bfa)' }
-    if (xp < 700)  return { level: 'Expert',       progress: xp - 300, max: 400,   bar: 'linear-gradient(90deg,#06b6d4,#3b82f6)' }
-    return               { level: 'Master',        progress: xp - 700, max: 1000,  bar: 'linear-gradient(90deg,#f59e0b,#f97316)' }
+    // Define level thresholds
+    const levels = [
+      { name: 'Beginner', min: 0, max: 100, bar: 'linear-gradient(90deg,#6366f1,#8b5cf6)' },
+      { name: 'Intermediate', min: 100, max: 300, bar: 'linear-gradient(90deg,#8b5cf6,#a78bfa)' },
+      { name: 'Expert', min: 300, max: 700, bar: 'linear-gradient(90deg,#06b6d4,#3b82f6)' },
+      { name: 'Master', min: 700, max: 1700, bar: 'linear-gradient(90deg,#f59e0b,#f97316)' },
+    ]
+    
+    // Find current level
+    let currentLevel = levels[levels.length - 1] // Default to max level
+    for (let i = 0; i < levels.length; i++) {
+      if (xp < levels[i].max) {
+        currentLevel = levels[i]
+        break
+      }
+    }
+    
+    // Calculate progress within current level
+    const progress = xp - currentLevel.min
+    const levelRange = currentLevel.max - currentLevel.min
+    const isMaxLevel = xp >= levels[levels.length - 1].max
+    
+    return {
+      level: currentLevel.name,
+      progress: isMaxLevel ? levelRange : progress, // Cap at max if at highest level
+      max: levelRange,
+      bar: currentLevel.bar,
+      remaining: isMaxLevel ? 0 : (currentLevel.max - xp),
+      isMaxLevel,
+      currentXP: xp,
+      nextLevelXP: currentLevel.max
+    }
   }
   const xpLevel = getXPLevel(user?.xp || 0)
 
@@ -169,30 +197,7 @@ export default function Dashboard() {
                     >{tag.icon} {tag.label}</motion.span>
                   ))}
                 </motion.div>
-                <motion.div className="grid grid-cols-3 gap-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.3 }}>
-                  {[
-                    { label: "My Doubts", sub: "Active", value: doubts.length, icon: MessageSquare, color: "#6366f1", to: "/doubts" },
-                    { label: "Communities", sub: "Joined", value: communities.length, icon: Users, color: "#8b5cf6", to: "/communities" },
-                    { label: "XP Points", sub: "Total", value: user?.xp || 0, icon: Zap, color: "#06b6d4", to: "/rewards" },
-                  ].map((s, i) => {
-                    const Icon = s.icon
-                    return (
-                      <motion.div 
-                        key={s.label} 
-                        onClick={() => navigate(s.to)}
-                        className="rounded-lg p-3 cursor-pointer" 
-                        style={{ background: "var(--bg-primary)", border: "1px solid var(--border-primary)" }} 
-                        whileHover={{ scale: 1.04 }}>
-                        <div className="flex items-center gap-1.5 mb-1">
-                          <Icon style={{ width: "0.85rem", height: "0.85rem", color: s.color }} />
-                          <span className="text-theme-secondary" style={{ fontSize: "0.7rem" }}>{s.label}</span>
-                        </div>
-                        <div className="text-xl font-bold text-theme-primary">{s.value}</div>
-                        <div className="text-theme-tertiary" style={{ fontSize: "0.65rem" }}>{s.sub}</div>
-                      </motion.div>
-                    )
-                  })}
-                </motion.div>
+                {/* Duplicate hero stats removed - main stats shown in dedicated section below */}
               </div>
             </div>
           </motion.div>
@@ -219,7 +224,9 @@ export default function Dashboard() {
                   <div className="h-2 rounded-full overflow-hidden" style={{ background: "var(--bg-primary)" }}>
                     <motion.div initial={{ width: 0 }} animate={{ width: Math.min((xpLevel.progress / xpLevel.max) * 100, 100) + "%" }} transition={{ duration: 1.5, delay: 0.8, ease: "easeOut" }} className="h-full rounded-full" style={{ background: '#6366f1' }} />
                   </div>
-                  <p className="text-theme-tertiary text-xs">{xpLevel.max - xpLevel.progress} XP remaining</p>
+                  <p className="text-theme-tertiary text-xs">
+                    {xpLevel.isMaxLevel ? 'Max level reached! 🎉' : `${xpLevel.remaining} XP to next level`}
+                  </p>
                 </div>
                 <div style={{ height: "1px", background: "var(--border-primary)", marginBottom: "12px" }} />
                 <div className="flex items-center gap-2 text-theme-tertiary text-xs">
@@ -246,9 +253,7 @@ export default function Dashboard() {
                       </div>
                       <motion.div className="text-3xl font-bold text-theme-primary" initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 + i * 0.1, type: "spring" }}>{stat.value}</motion.div>
                     </div>
-                    <span className="flex items-center gap-0.5 text-xs font-bold" style={{ color: stat.color }}>
-                      <TrendingUp style={{ width: "0.7rem", height: "0.7rem" }} />{stat.change}
-                    </span>
+                    {/* Removed fake trend percentages - only show if real data exists */}
                   </div>
                   <div className="mt-auto">
                     <Sparkline color={stat.color} data={stat.spark} />
