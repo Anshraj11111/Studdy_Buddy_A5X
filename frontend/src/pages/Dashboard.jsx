@@ -200,41 +200,7 @@ export default function Dashboard() {
                     >{tag.icon} {tag.label}</motion.span>
                   ))}
                 </motion.div>
-                
-                {/* Quick Stats in Hero Card */}
-                <motion.div 
-                  initial={{ opacity: 0, y: 20 }} 
-                  animate={{ opacity: 1, y: 0 }} 
-                  transition={{ delay: 1.3 }}
-                  className="grid grid-cols-3 gap-3 mt-5"
-                >
-                  {[
-                    { icon: MessageSquare, label: 'My Doubts', value: doubts.length, sublabel: 'Active' },
-                    { icon: Users, label: 'Communities', value: communities.length, sublabel: 'Joined' },
-                    { icon: Flame, label: 'XP Points', value: user?.xp || 0, sublabel: 'Total' }
-                  ].map((stat, i) => {
-                    const Icon = stat.icon
-                    return (
-                      <motion.div
-                        key={stat.label}
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ delay: 1.4 + i * 0.1, type: "spring" }}
-                        className="rounded-lg p-3 text-center"
-                        style={{ 
-                          background: 'rgba(99,102,241,0.08)', 
-                          border: '1px solid rgba(99,102,241,0.2)' 
-                        }}
-                      >
-                        <Icon size={18} className="mx-auto mb-1.5 text-indigo-400" />
-                        <div className="text-2xl font-bold text-theme-primary mb-0.5">
-                          <CountUp end={stat.value} duration={1.5} />
-                        </div>
-                        <p className="text-theme-tertiary text-xs">{stat.sublabel}</p>
-                      </motion.div>
-                    )
-                  })}
-                </motion.div>
+                {/* Duplicate hero stats removed - main stats shown in dedicated section below */}
               </div>
             </div>
           </motion.div>
