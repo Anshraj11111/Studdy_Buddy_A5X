@@ -8,6 +8,8 @@ import { useAuthStore } from '../store/authStore'
 import { useThemeStore } from '../store/themeStore'
 import { uploadToCloudinary } from '../utils/cloudinary'
 import Navbar from '../components/Navbar'
+import { CardSkeleton } from '../components/Skeleton'
+import { StaggerContainer, StaggerItem } from '../components/Reveal'
 import { getSocket } from '../services/socket'
 import {
   Heart, MessageCircle, Trash2, Send, Users, UserPlus, UserCheck,
@@ -2201,10 +2203,13 @@ function FeedTab({ user, setFollowChangeCallback, filterUserId, onPostsChange, u
 
       {/* Posts */}
       {loading ? (
-        <div className="flex flex-col items-center py-16 gap-3">
-          <Loader2 size={30} style={{ color: '#6366f1' }} className="animate-spin" />
-          <p className="text-sm text-theme-secondary">Loading posts...</p>
-        </div>
+        <StaggerContainer className="space-y-5" staggerDelay={0.1}>
+          {Array.from({ length: 3 }).map((_, i) => (
+            <StaggerItem key={i}>
+              <CardSkeleton />
+            </StaggerItem>
+          ))}
+        </StaggerContainer>
       ) : posts.length === 0 ? (
         <div className="rounded-lg p-10 text-center" style={{ background: 'var(--bg-secondary)', border: "1px solid var(--border-primary)" }}>
           <div className="w-16 h-16 rounded-lg flex items-center justify-center mx-auto mb-4"

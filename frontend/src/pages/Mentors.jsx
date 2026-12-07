@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Star, MessageCircle, Video, Loader2, AlertCircle, Search, UserCircle2, Clock, Award, Zap, X } from 'lucide-react'
 import { mentorAPI, roomAPI } from '../services/api'
 import Navbar from '../components/Navbar'
+import { CardSkeleton } from '../components/Skeleton'
+import { StaggerContainer, StaggerItem } from '../components/Reveal'
 import { setupOnlineTracking, getSocket } from '../services/socket'
 import SEO from '../components/SEO'
 
@@ -175,23 +177,22 @@ export default function Mentors() {
 
         {/* Loading */}
         {loading ? (
-          <div className="flex flex-col items-center py-24 gap-3">
-            <motion.div animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}>
-              <Loader2 size={36} className="text-indigo-500" />
-            </motion.div>
-            <p className="text-theme-secondary text-sm">Loading mentors...</p>
-          </div>
+          <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" staggerDelay={0.1}>
+            {Array.from({ length: 8 }).map((_, i) => (
+              <StaggerItem key={i}>
+                <CardSkeleton />
+              </StaggerItem>
+            ))}
+          </StaggerContainer>
         ) : filteredMentors.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" staggerDelay={0.06}>
             {filteredMentors.map((mentor, index) => (
-              <motion.div key={mentor._id}
-                initial={{ opacity: 0, y: 24, scale: 0.95 }} 
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ delay: Math.min(index * 0.06, 0.4), type: 'spring', stiffness: 200, damping: 20 }}
-                whileHover={{ y: -12, scale: 1.03, transition: { duration: 0.4 } }}
-                className="group relative rounded-xl overflow-hidden transition-all hover:shadow-2xl card-hover container-glow border-glow fade-in-delay-1"
-                style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-primary)' }}
-              >
+              <StaggerItem key={mentor._id}>
+                <motion.div
+                  whileHover={{ y: -12, scale: 1.03, transition: { duration: 0.4 } }}
+                  className="group relative rounded-xl overflow-hidden transition-all hover:shadow-2xl card-hover container-glow border-glow fade-in-delay-1"
+                  style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-primary)' }}
+                >
                 <div className="p-5 relative">
                   {/* Avatar */}
                   <div className="flex flex-col items-center mb-4">
@@ -312,8 +313,9 @@ export default function Mentors() {
                   </div>
                 </div>
               </motion.div>
+            </StaggerItem>
             ))}
-          </div>
+          </StaggerContainer>
         ) : !error && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-24">
             <div className="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-4"

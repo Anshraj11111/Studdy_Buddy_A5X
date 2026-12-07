@@ -6,6 +6,9 @@ import { doubtAPI, communityAPI, roomAPI } from '../services/api'
 import Badge from '../components/Badge'
 import Button from '../components/Button'
 import Navbar from '../components/Navbar'
+import CountUp from '../components/CountUp'
+import { StatCardSkeleton, ListItemSkeleton } from '../components/Skeleton'
+import Reveal, { StaggerContainer, StaggerItem } from '../components/Reveal'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   MessageSquare, Users, BookOpen, Zap, TrendingUp, X, MessageCircle,
@@ -239,30 +242,43 @@ export default function Dashboard() {
         </div>
 
         {/* STATS */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {stats.map((stat, i) => {
-            const Icon = stat.icon
-            return (
-              <motion.div key={i} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 * i }} whileHover={{ y: -5, transition: { duration: 0.2 } }}>
-                <div className="rounded-lg p-4 relative overflow-hidden group h-[160px] flex flex-col" style={{ background: "var(--bg-secondary)", border: "1px solid var(--border-primary)" }}>
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-1.5 mb-2">
-                        <Icon style={{ width: "0.9rem", height: "0.9rem", color: stat.color }} />
-                        <span className="text-theme-secondary text-xs">{stat.label}</span>
+        <StaggerContainer className="grid grid-cols-2 lg:grid-cols-4 gap-4" staggerDelay={0.08}>
+          {loading ? (
+            // Show skeletons while loading
+            Array.from({ length: 4 }).map((_, i) => (
+              <div key={i}>
+                <StatCardSkeleton />
+              </div>
+            ))
+          ) : (
+            stats.map((stat, i) => {
+              const Icon = stat.icon
+              return (
+                <StaggerItem key={i}>
+                  <motion.div whileHover={{ y: -5, scale: 1.02, transition: { duration: 0.2 } }}>
+                    <div className="rounded-lg p-4 relative overflow-hidden group h-[160px] flex flex-col" style={{ background: "var(--bg-secondary)", border: "1px solid var(--border-primary)" }}>
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-1.5 mb-2">
+                            <Icon style={{ width: "0.9rem", height: "0.9rem", color: stat.color }} />
+                            <span className="text-theme-secondary text-xs">{stat.label}</span>
+                          </div>
+                          <div className="text-3xl font-bold text-theme-primary">
+                            <CountUp end={stat.value} duration={1.5} />
+                          </div>
+                        </div>
+                        {/* Removed fake trend percentages - only show if real data exists */}
                       </div>
-                      <motion.div className="text-3xl font-bold text-theme-primary" initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 + i * 0.1, type: "spring" }}>{stat.value}</motion.div>
+                      <div className="mt-auto">
+                        <Sparkline color={stat.color} data={stat.spark} />
+                      </div>
                     </div>
-                    {/* Removed fake trend percentages - only show if real data exists */}
-                  </div>
-                  <div className="mt-auto">
-                    <Sparkline color={stat.color} data={stat.spark} />
-                  </div>
-                </div>
-              </motion.div>
-            )
-          })}
-        </div>
+                  </motion.div>
+                </StaggerItem>
+              )
+            })
+          )}
+        </StaggerContainer>
 
         {/* QUICK ACTIONS */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
