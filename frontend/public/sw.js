@@ -1,6 +1,6 @@
 // Service Worker for Studdy Buddy PWA
-const CACHE_NAME = 'studdy-buddy-v1.0.6'
-const RUNTIME_CACHE = 'studdy-buddy-runtime-v2'
+const CACHE_NAME = 'studdy-buddy-v1.0.7' // Incremented to clear old cache
+const RUNTIME_CACHE = 'studdy-buddy-runtime-v3'
 
 // Assets to cache on install
 const PRECACHE_ASSETS = [
@@ -54,6 +54,28 @@ self.addEventListener('fetch', (event) => {
 
   // Skip API requests (always fetch fresh)
   if (url.pathname.startsWith('/api/')) {
+    return
+  }
+
+  // Skip JavaScript modules - they need fresh MIME types
+  if (request.destination === 'script' || url.pathname.endsWith('.js') || url.pathname.includes('/assets/js/')) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          // Only cache successful JS responses with correct MIME type
+          if (response.status === 200 && response.headers.get('content-type')?.includes('javascript')) {
+            const responseClone = response.clone()
+            caches.open(RUNTIME_CACHE).then((cache) => {
+              cache.put(request, responseClone)
+            })
+          }
+          return response
+        })
+        .catch((error) => {
+          console.error('[SW] Failed to fetch JS module:', request.url, error)
+          return caches.match(request) // Fallback to cache if available
+        })
+    )
     return
   }
 
