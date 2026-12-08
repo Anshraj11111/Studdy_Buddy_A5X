@@ -1,7 +1,7 @@
 import React from 'react';
 
 const Skeleton = ({ className = '', variant = 'rectangular', width, height, circle = false }) => {
-  const baseClasses = 'animate-pulse bg-gradient-to-r from-[var(--color-border-light)] via-[var(--color-border-lighter)] to-[var(--color-border-light)] bg-[length:200%_100%]';
+  const baseClasses = 'animate-pulse bg-gradient-to-r';
   
   const variantClasses = {
     rectangular: 'rounded-lg',
@@ -13,6 +13,8 @@ const Skeleton = ({ className = '', variant = 'rectangular', width, height, circ
     width: width || '100%',
     height: height || (variant === 'text' ? '1rem' : '100%'),
     animation: 'shimmer 2s infinite',
+    background: 'linear-gradient(90deg, var(--border) 0%, var(--surface-2) 50%, var(--border) 100%)',
+    backgroundSize: '200% 100%',
   };
 
   return (
@@ -25,7 +27,7 @@ const Skeleton = ({ className = '', variant = 'rectangular', width, height, circ
 
 // Card skeleton for mentor/community cards
 export const CardSkeleton = () => (
-  <div className="bg-[var(--color-bg-secondary)] border border-[var(--color-border-light)] rounded-xl p-6 space-y-4">
+  <div className="rounded-xl p-6 space-y-4" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
     <div className="flex items-center gap-4">
       <Skeleton circle width="64px" height="64px" />
       <div className="flex-1 space-y-2">
@@ -46,7 +48,7 @@ export const CardSkeleton = () => (
 
 // Stat card skeleton for dashboard
 export const StatCardSkeleton = () => (
-  <div className="bg-[var(--color-bg-secondary)] border border-[var(--color-border-light)] rounded-xl p-6 space-y-3">
+  <div className="rounded-xl p-6 space-y-3" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
     <div className="flex items-center justify-between">
       <Skeleton variant="text" width="100px" />
       <Skeleton circle width="40px" height="40px" />
@@ -58,7 +60,7 @@ export const StatCardSkeleton = () => (
 
 // List item skeleton for resources
 export const ListItemSkeleton = () => (
-  <div className="bg-[var(--color-bg-secondary)] border border-[var(--color-border-light)] rounded-lg p-4 flex items-center gap-4">
+  <div className="rounded-lg p-4 flex items-center gap-4" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
     <Skeleton circle width="48px" height="48px" />
     <div className="flex-1 space-y-2">
       <Skeleton variant="text" width="70%" />
@@ -71,7 +73,7 @@ export const ListItemSkeleton = () => (
 // Table skeleton for dashboard
 export const TableSkeleton = ({ rows = 5 }) => (
   <div className="space-y-3">
-    <div className="flex items-center gap-4 pb-3 border-b border-[var(--color-border-light)]">
+    <div className="flex items-center gap-4 pb-3" style={{ borderBottom: '1px solid var(--border)' }}>
       <Skeleton variant="text" width="30%" />
       <Skeleton variant="text" width="20%" />
       <Skeleton variant="text" width="20%" />
@@ -91,7 +93,7 @@ export const TableSkeleton = ({ rows = 5 }) => (
 
 // Chart skeleton for dashboard
 export const ChartSkeleton = ({ height = '300px' }) => (
-  <div className="bg-[var(--color-bg-secondary)] border border-[var(--color-border-light)] rounded-xl p-6">
+  <div className="rounded-xl p-6" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
     <div className="space-y-3 mb-4">
       <Skeleton variant="text" width="150px" />
       <Skeleton variant="text" width="100px" />

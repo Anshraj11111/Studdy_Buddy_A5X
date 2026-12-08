@@ -4,6 +4,33 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Use CSS variables that map to our tokens
+        accent: {
+          DEFAULT: 'var(--accent)',
+          hover: 'var(--accent-hover)',
+          soft: 'var(--accent-soft)',
+        },
+        success: {
+          DEFAULT: 'var(--success)',
+          soft: 'var(--success-soft)',
+        },
+        warning: {
+          DEFAULT: 'var(--warning)',
+          soft: 'var(--warning-soft)',
+        },
+        danger: {
+          DEFAULT: 'var(--danger)',
+          soft: 'var(--danger-soft)',
+        },
+        info: {
+          DEFAULT: 'var(--info)',
+          soft: 'var(--info-soft)',
+        },
+        xp: {
+          DEFAULT: 'var(--xp)',
+          soft: 'var(--xp-soft)',
+        },
+        // Legacy neon colors (keep for backward compatibility)
         neon: {
           blue:   '#3b82f6',
           purple: '#8b5cf6',
@@ -13,6 +40,27 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+      },
+      borderRadius: {
+        'sm': 'var(--radius-sm)',
+        'DEFAULT': 'var(--radius)',
+        'lg': 'var(--radius-lg)',
+        'full': 'var(--radius-full)',
+      },
+      boxShadow: {
+        'sm': 'var(--shadow-sm)',
+        'DEFAULT': 'var(--shadow-md)',
+        'md': 'var(--shadow-md)',
+        'lg': 'var(--shadow-lg)',
+        'xl': 'var(--shadow-xl)',
+      },
+      transitionDuration: {
+        'fast': 'var(--duration-fast)',
+        'DEFAULT': 'var(--duration-normal)',
+        'slow': 'var(--duration-slow)',
+      },
+      transitionTimingFunction: {
+        'smooth': 'var(--ease)',
       },
       animation: {
         'float':        'float 6s ease-in-out infinite',

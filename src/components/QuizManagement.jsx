@@ -356,12 +356,21 @@ export default function QuizManagement({ showToast }) {
                   <select
                     value={formData.courseId}
                     onChange={(e) => handleCourseChange(e.target.value)}
-                    className="w-full px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white"
+                    className="w-full px-4 py-2 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    style={{ 
+                      backgroundColor: '#1e293b',
+                      border: '1px solid #475569',
+                      color: '#ffffff'
+                    }}
                     required
                   >
-                    <option value="">Select Course</option>
+                    <option value="" style={{ backgroundColor: '#1e293b', color: '#94a3b8' }}>Select Course</option>
                     {courses.map((course) => (
-                      <option key={course._id} value={course._id}>
+                      <option 
+                        key={course._id} 
+                        value={course._id}
+                        style={{ backgroundColor: '#1e293b', color: '#ffffff', padding: '10px' }}
+                      >
                         {course.title}
                       </option>
                     ))}
@@ -375,13 +384,22 @@ export default function QuizManagement({ showToast }) {
                   <select
                     value={formData.moduleId}
                     onChange={(e) => handleModuleChange(e.target.value)}
-                    className="w-full px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white"
+                    className="w-full px-4 py-2 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    style={{ 
+                      backgroundColor: '#1e293b',
+                      border: '1px solid #475569',
+                      color: '#ffffff'
+                    }}
                     required
                     disabled={!formData.courseId}
                   >
-                    <option value="">Select Module</option>
+                    <option value="" style={{ backgroundColor: '#1e293b', color: '#94a3b8' }}>Select Module</option>
                     {modules.map((module) => (
-                      <option key={module._id} value={module._id}>
+                      <option 
+                        key={module._id} 
+                        value={module._id}
+                        style={{ backgroundColor: '#1e293b', color: '#ffffff', padding: '10px' }}
+                      >
                         {module.title}
                       </option>
                     ))}
@@ -395,13 +413,22 @@ export default function QuizManagement({ showToast }) {
                   <select
                     value={formData.lectureId}
                     onChange={(e) => setFormData({ ...formData, lectureId: e.target.value })}
-                    className="w-full px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white"
+                    className="w-full px-4 py-2 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    style={{ 
+                      backgroundColor: '#1e293b',
+                      border: '1px solid #475569',
+                      color: '#ffffff'
+                    }}
                     required
                     disabled={!formData.moduleId}
                   >
-                    <option value="">Select Lecture</option>
+                    <option value="" style={{ backgroundColor: '#1e293b', color: '#94a3b8' }}>Select Lecture</option>
                     {lectures.map((lecture) => (
-                      <option key={lecture._id} value={lecture._id}>
+                      <option 
+                        key={lecture._id} 
+                        value={lecture._id}
+                        style={{ backgroundColor: '#1e293b', color: '#ffffff', padding: '10px' }}
+                      >
                         {lecture.title}
                       </option>
                     ))}

@@ -1,13 +1,15 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, useInView, useAnimation } from 'framer-motion';
+import { DURATION, EASING, STAGGER } from './motion/constants';
 
 const Reveal = ({ 
   children, 
   delay = 0, 
-  duration = 0.5, 
+  duration = DURATION.slow,
   direction = 'up',
   once = true,
-  className = ''
+  className = '',
+  staggerIndex = 0, // For stagger support
 }) => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once, margin: '-50px' });
@@ -16,10 +18,10 @@ const Reveal = ({
   useEffect(() => {
     if (isInView) {
       controls.start('visible');
-    } else {
+    } else if (!once) {
       controls.start('hidden');
     }
-  }, [isInView, controls]);
+  }, [isInView, controls, once]);
 
   const directions = {
     up: { y: 50, x: 0 },
@@ -27,6 +29,10 @@ const Reveal = ({
     left: { x: 50, y: 0 },
     right: { x: -50, y: 0 },
   };
+
+  // Calculate stagger delay (capped at max items)
+  const cappedIndex = Math.min(staggerIndex, STAGGER.maxItems);
+  const staggerDelay = cappedIndex * STAGGER.normal;
 
   const variants = {
     hidden: {
@@ -39,8 +45,8 @@ const Reveal = ({
       y: 0,
       transition: {
         duration,
-        delay,
-        ease: [0.25, 0.4, 0.25, 1],
+        delay: delay + staggerDelay,
+        ease: EASING.smooth,
       },
     },
   };
@@ -59,7 +65,7 @@ const Reveal = ({
 };
 
 // Stagger children animation
-export const StaggerContainer = ({ children, staggerDelay = 0.1, className = '' }) => {
+export const StaggerContainer = ({ children, staggerDelay = STAGGER.normal, className = '' }) => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-50px' });
   const controls = useAnimation();
@@ -100,8 +106,8 @@ export const StaggerItem = ({ children, className = '' }) => {
       opacity: 1,
       y: 0,
       transition: {
-        duration: 0.5,
-        ease: [0.25, 0.4, 0.25, 1],
+        duration: DURATION.slow,
+        ease: EASING.smooth,
       },
     },
   };

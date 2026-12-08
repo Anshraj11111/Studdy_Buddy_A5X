@@ -8,6 +8,8 @@ import Navbar from '../components/Navbar'
 import { CardSkeleton } from '../components/Skeleton'
 import { setupOnlineTracking, getSocket } from '../services/socket'
 import SEO from '../components/SEO'
+import { SpotlightCard, PressableButton } from '../components/motion'
+import Reveal from '../components/Reveal'
 
 const TOPICS = [
   { id: 'all', label: 'All Topics', color: '#818cf8' },
@@ -205,20 +207,23 @@ export default function Mentors() {
         ) : filteredMentors.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {filteredMentors.map((mentor, index) => (
-              <div key={mentor._id}>
-                <motion.div
-                  whileHover={{ y: -12, scale: 1.03, transition: { duration: 0.4 } }}
-                  className="group relative rounded-xl overflow-hidden transition-all hover:shadow-2xl card-hover container-glow border-glow fade-in-delay-1"
-                  style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-primary)' }}
+              <Reveal key={mentor._id} delay={index * 0.08}>
+                <SpotlightCard 
+                  className="group relative rounded-xl overflow-hidden transition-all card-hover border-glow"
+                  spotlightColor={onlineUsers.has(String(mentor._id)) ? '#34d399' : '#6366f1'}
+                  spotlightSize={onlineUsers.has(String(mentor._id)) ? 250 : 200}
                 >
-                <div className="p-5 relative">
+                <div className="p-5 relative h-full flex flex-col">
                   {/* Avatar */}
                   <div className="flex flex-col items-center mb-4">
                     <div className="relative mb-3">
-                      <div 
+                      <motion.div 
                         onClick={() => mentor.profileImage && !imageErrors.has(mentor._id) && setSelectedImage({ url: mentor.profileImage, name: mentor.name })}
-                        className={`w-20 h-20 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-2xl ${mentor.profileImage && !imageErrors.has(mentor._id) ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}`}
-                        style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)', boxShadow: '0 4px 12px rgba(99,102,241,0.3)' }}>
+                        className={`w-20 h-20 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-2xl ${mentor.profileImage && !imageErrors.has(mentor._id) ? 'cursor-pointer' : ''}`}
+                        style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)', boxShadow: '0 4px 12px rgba(99,102,241,0.3)' }}
+                        whileHover={mentor.profileImage && !imageErrors.has(mentor._id) ? { scale: 1.1, rotate: 5 } : {}}
+                        transition={{ duration: 0.3 }}
+                      >
                         {mentor.profileImage && !imageErrors.has(mentor._id)
                           ? <img 
                               src={mentor.profileImage} 
@@ -229,7 +234,7 @@ export default function Mentors() {
                               }}
                             />
                           : <span className="text-2xl font-bold">{mentor.name?.charAt(0).toUpperCase() || 'M'}</span>}
-                      </div>
+                      </motion.div>
                       {/* Online indicator */}
                       <motion.div 
                         className="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full border-2"
@@ -309,29 +314,29 @@ export default function Mentors() {
                   )}
 
                   {/* Buttons */}
-                  <div className="flex gap-2">
-                    <motion.button 
-                      whileHover={{ scale: 1.03, y: -2 }} 
-                      whileTap={{ scale: 0.97 }}
-                      onClick={() => handleMessage(mentor)} disabled={!!connecting}
-                      className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-white text-xs font-semibold transition disabled:opacity-50 btn-smooth ripple-effect"
-                      style={{ background: '#6366f1', boxShadow: '0 2px 8px rgba(99,102,241,0.3)' }}>
+                  <div className="flex gap-2 mt-auto">
+                    <PressableButton 
+                      onClick={() => handleMessage(mentor)} 
+                      disabled={!!connecting}
+                      className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-white text-xs font-semibold transition disabled:opacity-50"
+                      style={{ background: '#6366f1', boxShadow: '0 2px 8px rgba(99,102,241,0.3)' }}
+                    >
                       {connecting === mentor._id + '_msg' ? <Loader2 size={14} className="animate-spin" /> : <MessageCircle size={14} />}
                       Message
-                    </motion.button>
-                    <motion.button 
-                      whileHover={{ scale: 1.03, y: -2 }} 
-                      whileTap={{ scale: 0.97 }}
-                      onClick={() => handleVideoCall(mentor)} disabled={!!connecting}
-                      className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-white text-xs font-semibold transition disabled:opacity-50 btn-smooth ripple-effect"
-                      style={{ background: '#10b981', boxShadow: '0 2px 8px rgba(16,185,129,0.3)' }}>
+                    </PressableButton>
+                    <PressableButton 
+                      onClick={() => handleVideoCall(mentor)} 
+                      disabled={!!connecting}
+                      className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-white text-xs font-semibold transition disabled:opacity-50"
+                      style={{ background: '#10b981', boxShadow: '0 2px 8px rgba(16,185,129,0.3)' }}
+                    >
                       {connecting === mentor._id + '_video' ? <Loader2 size={14} className="animate-spin" /> : <Video size={14} />}
                       Video
-                    </motion.button>
+                    </PressableButton>
                   </div>
                 </div>
-              </motion.div>
-            </div>
+              </SpotlightCard>
+            </Reveal>
             ))}
           </div>
         ) : !error && (

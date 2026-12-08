@@ -402,6 +402,7 @@ export const adminAPI = {
   // Quiz Attempts & Results
   getQuizAttempts: (params = {}) => api.get('/admin/quiz-attempts', { params }),
   getQuizAttemptDetail: (id) => api.get(`/admin/quiz-attempts/${id}`),
+  deleteQuizAttempt: (id) => api.delete(`/admin/quiz-attempts/${id}`),
   getQuizStats: (params = {}) => api.get('/admin/quiz-stats', { params }),
 };
 

@@ -5,76 +5,89 @@
 @tailwind utilities;
 
 @layer base {
+  /* ============================================
+     LEGACY VARIABLE ALIASES (backward compatibility)
+     Maps old variable names to new tokens
+     TODO: Gradually migrate all components to use new tokens directly
+     ============================================ */
+  
   /* Dark Theme (default) */
   :root {
-    --bg-primary: #0a0814;
-    --bg-secondary: #0f0c1f;
-    --bg-tertiary: rgba(10,8,30,0.75);
-    --bg-card: rgba(10,8,30,0.9);
-    --bg-hover: rgba(99,102,241,0.06);
-    --bg-overlay: rgba(5,3,20,0.82);
-    --bg-sidebar: rgba(15,12,31,0.95);
-    --bg-modal: rgba(10,8,30,0.98);
+    /* Background - map to tokens */
+    --bg-primary: var(--bg);
+    --bg-secondary: var(--surface);
+    --bg-tertiary: var(--surface-2);
+    --bg-card: var(--surface);
+    --bg-hover: var(--accent-soft);
+    --bg-overlay: rgba(11, 11, 30, 0.95);
+    --bg-sidebar: var(--surface);
+    --bg-modal: var(--surface);
     
-    --text-primary: #ffffff;
-    --text-secondary: rgba(148,163,184,0.85);
-    --text-tertiary: rgba(148,163,184,0.6);
-    --text-muted: rgba(148,163,184,0.45);
-    --text-inverse: #0f172a;
+    /* Text - map to tokens */
+    --text-primary: var(--text);
+    --text-secondary: var(--muted);
+    --text-tertiary: var(--muted);
+    --text-muted: var(--muted);
+    --text-inverse: var(--bg);
     
-    --border-primary: rgba(99,102,241,0.25);
-    --border-secondary: rgba(99,102,241,0.15);
-    --border-tertiary: rgba(99,102,241,0.08);
-    --border-light: rgba(255,255,255,0.1);
+    /* Border - map to tokens */
+    --border-primary: var(--border);
+    --border-secondary: var(--border);
+    --border-tertiary: var(--border);
+    --border-light: var(--border);
     
-    --shadow-card: 0 4px 16px rgba(0,0,0,0.4);
-    --shadow-hover: 0 8px 24px rgba(0,0,0,0.5);
-    --shadow-modal: 0 20px 50px rgba(0,0,0,0.7);
+    /* Shadow - map to tokens */
+    --shadow-card: var(--shadow-md);
+    --shadow-hover: var(--shadow-lg);
+    --shadow-modal: var(--shadow-xl);
     
-    --input-bg: rgba(10,8,30,0.6);
-    --input-border: rgba(99,102,241,0.3);
-    --input-focus-border: rgba(129,140,248,0.5);
-    --input-focus-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+    /* Input - map to tokens */
+    --input-bg: var(--surface);
+    --input-border: var(--border);
+    --input-focus-border: var(--accent);
+    --input-focus-shadow: 0 0 0 3px var(--accent-soft);
     
-    --button-bg: rgba(99,102,241,0.15);
-    --button-bg-hover: rgba(99,102,241,0.25);
-    --button-border: rgba(99,102,241,0.3);
+    /* Button - map to tokens */
+    --button-bg: var(--accent-soft);
+    --button-bg-hover: var(--accent);
+    --button-border: var(--accent);
   }
 
-  /* Light Theme */
+  /* Light Theme - inherits from tokens.css */
   [data-theme="light"] {
-    --bg-primary: #f8fafc;
-    --bg-secondary: #ffffff;
-    --bg-tertiary: rgba(248,250,252,0.95);
-    --bg-card: #ffffff;
-    --bg-hover: rgba(99,102,241,0.04);
-    --bg-overlay: rgba(248,250,252,0.98);
-    --bg-sidebar: #ffffff;
-    --bg-modal: #ffffff;
+    /* All mappings stay the same, just inherit light values */
+    --bg-primary: var(--bg);
+    --bg-secondary: var(--surface);
+    --bg-tertiary: var(--surface-2);
+    --bg-card: var(--surface);
+    --bg-hover: var(--accent-soft);
+    --bg-overlay: rgba(248, 250, 252, 0.98);
+    --bg-sidebar: var(--surface);
+    --bg-modal: var(--surface);
     
-    --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --text-tertiary: #64748b;
-    --text-muted: #94a3b8;
-    --text-inverse: #ffffff;
+    --text-primary: var(--text);
+    --text-secondary: var(--muted);
+    --text-tertiary: var(--muted);
+    --text-muted: var(--muted);
+    --text-inverse: var(--bg);
     
-    --border-primary: rgba(226,232,240,1);
-    --border-secondary: rgba(226,232,240,0.8);
-    --border-tertiary: rgba(226,232,240,0.5);
-    --border-light: rgba(0,0,0,0.06);
+    --border-primary: var(--border);
+    --border-secondary: var(--border);
+    --border-tertiary: var(--border);
+    --border-light: var(--border);
     
-    --shadow-card: 0 1px 3px rgba(100,116,139,0.12);
-    --shadow-hover: 0 4px 12px rgba(100,116,139,0.15);
-    --shadow-modal: 0 20px 50px rgba(100,116,139,0.2);
+    --shadow-card: var(--shadow-md);
+    --shadow-hover: var(--shadow-lg);
+    --shadow-modal: var(--shadow-xl);
     
-    --input-bg: #ffffff;
-    --input-border: rgba(226,232,240,1);
-    --input-focus-border: rgba(99,102,241,0.5);
-    --input-focus-shadow: 0 0 0 3px rgba(99,102,241,0.08);
+    --input-bg: var(--surface);
+    --input-border: var(--border);
+    --input-focus-border: var(--accent);
+    --input-focus-shadow: 0 0 0 3px var(--accent-soft);
     
-    --button-bg: rgba(99,102,241,0.08);
-    --button-bg-hover: rgba(99,102,241,0.15);
-    --button-border: rgba(99,102,241,0.2);
+    --button-bg: var(--accent-soft);
+    --button-bg-hover: var(--accent);
+    --button-border: var(--accent);
   }
 
   html, body {
@@ -91,6 +104,16 @@
   #root {
     min-height: 100vh;
     position: relative;
+  }
+  
+  /* Shimmer animation for skeletons */
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
   }
 }
 

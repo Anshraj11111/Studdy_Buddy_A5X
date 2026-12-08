@@ -7,6 +7,8 @@ import { uploadToCloudinary } from '../utils/cloudinary'
 import Navbar from '../components/Navbar'
 import EditResourceModal from '../components/EditResourceModal'
 import PaymentModal from '../components/PaymentModal'
+import { SpotlightCard, PressableButton } from '../components/motion'
+import Reveal from '../components/Reveal'
 import { Download, Search, Upload, X, FileText, Film, Image, Loader2, ExternalLink, Trash2, Plus, BookOpen, Youtube, Link, Play, Maximize, Minimize, ListVideo, ChevronLeft, ChevronRight, ImageIcon, GripVertical, Edit } from 'lucide-react'
 
 const TOPICS = ['Robotics', 'Programming', 'AI/ML', 'IoT', 'Electronics', 'Entrepreneurship']
@@ -1326,18 +1328,23 @@ export default function Resources() {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                 {playlists.map((pl, i) => (
-                  <motion.div key={pl._id}
-                    initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: Math.min(i * 0.05, 0.3), type: 'spring', stiffness: 200 }}
-                    className="group rounded-2xl overflow-hidden flex flex-col cursor-pointer"
-                    style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-primary)', boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}
-                    whileHover={{ y: -4, boxShadow: '0 8px 30px rgba(0,0,0,0.12)' }}
-                    onClick={() => openPlaylist(pl)}>
+                  <Reveal key={pl._id} delay={i * 0.08}>
+                    <SpotlightCard 
+                      className="group rounded-2xl overflow-hidden flex flex-col cursor-pointer"
+                      spotlightColor="#8b5cf6"
+                      onClick={() => openPlaylist(pl)}
+                    >
 
                     {/* Thumbnail */}
                     <div className="relative overflow-hidden" style={{ aspectRatio: '16/9' }}>
                       {pl.thumbnail ? (
-                        <img src={pl.thumbnail} alt={pl.title} className="w-full h-full object-cover" />
+                        <motion.img 
+                          src={pl.thumbnail} 
+                          alt={pl.title} 
+                          className="w-full h-full object-cover"
+                          whileHover={{ scale: 1.05 }}
+                          transition={{ duration: 0.3 }}
+                        />
                       ) : (
                         <div className="w-full h-full flex flex-col items-center justify-center gap-2"
                           style={{ background: 'linear-gradient(135deg,#1e1b4b,#312e81)' }}>
@@ -1404,16 +1411,18 @@ export default function Resources() {
                               </button>
                             </>
                           )}
-                          <motion.button whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}
+                          <PressableButton 
                             onClick={() => openPlaylist(pl)}
                             className="flex items-center gap-1.5 px-3 py-1.5 text-white text-xs font-semibold rounded-lg"
-                            style={{ background: '#8b5cf6' }}>
+                            style={{ background: '#8b5cf6' }}
+                          >
                             <Play size={11} fill="white" /> Watch
-                          </motion.button>
+                          </PressableButton>
                         </div>
                       </div>
                     </div>
-                  </motion.div>
+                  </SpotlightCard>
+                </Reveal>
                 ))}
               </div>
             )
@@ -1441,19 +1450,23 @@ export default function Resources() {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                 {resources.map((r, i) => (
-                  <motion.div key={r._id}
-                    initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: Math.min(i * 0.05, 0.3), type: 'spring', stiffness: 200 }}
-                    className="group rounded-2xl overflow-hidden flex flex-col"
-                    style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-primary)', boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}
-                    whileHover={{ y: -4, boxShadow: '0 8px 30px rgba(0,0,0,0.12)' }}>
+                  <Reveal key={r._id} delay={i * 0.08}>
+                    <SpotlightCard 
+                      className="group rounded-2xl overflow-hidden flex flex-col"
+                      spotlightColor={r.fileType === 'link' ? '#ef4444' : '#6366f1'}
+                    >
 
                     {r.fileType === 'link' ? (
                       <div className="relative cursor-pointer overflow-hidden" style={{ aspectRatio: '16/9' }}
                         onClick={() => handleDownload(r)}>
                         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3"
                           style={{ background: 'linear-gradient(135deg,#1e1b4b,#312e81,#1e1b4b)' }}>
-                          <motion.div whileHover={{ scale: 1.1 }} className="w-14 h-14 rounded-full flex items-center justify-center" style={{ background: '#ef4444' }}>
+                          <motion.div 
+                            whileHover={{ scale: 1.15, rotate: 5 }} 
+                            transition={{ duration: 0.3 }}
+                            className="w-14 h-14 rounded-full flex items-center justify-center" 
+                            style={{ background: '#ef4444' }}
+                          >
                             <Play size={24} className="text-white ml-1" fill="white" />
                           </motion.div>
                           <p className="text-white/80 text-xs font-medium">Click to Watch</p>
@@ -1515,40 +1528,37 @@ export default function Resources() {
                           )}
                           {/* Notes Button - Show if notes available */}
                           {r.notesUrl && (
-                            <motion.button whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}
+                            <PressableButton
                               onClick={(e) => {
                                 e.stopPropagation()
-                                // Remove fl_attachment flag if present
                                 const cleanUrl = r.notesUrl.replace('/upload/fl_attachment/', '/upload/')
-                                
-                                // Detect if mobile device
                                 const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
-                                
                                 if (isMobile) {
-                                  // Mobile: Use Google Docs Viewer for better compatibility
                                   const viewerUrl = `https://docs.google.com/viewer?url=${encodeURIComponent(cleanUrl)}&embedded=true`
                                   window.open(viewerUrl, '_blank', 'noopener,noreferrer')
                                 } else {
-                                  // Desktop: Direct PDF preview
                                   window.open(cleanUrl, '_blank', 'noopener,noreferrer')
                                 }
                               }}
                               className="flex items-center gap-1.5 px-3 py-2 text-white text-xs font-semibold rounded-lg"
                               style={{ background: '#10b981' }}
-                              title="View Notes">
+                              title="View Notes"
+                            >
                               <FileText size={12} /> Notes
-                            </motion.button>
+                            </PressableButton>
                           )}
-                          <motion.button whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}
+                          <PressableButton
                             onClick={() => handleDownload(r)}
                             className="flex items-center gap-1.5 px-4 py-2 text-white text-xs font-semibold rounded-lg"
-                            style={{ background: r.fileType === 'link' ? '#ef4444' : '#6366f1' }}>
+                            style={{ background: r.fileType === 'link' ? '#ef4444' : '#6366f1' }}
+                          >
                             {r.fileType === 'link' ? <><Play size={12} fill="white" /> Watch</> : <><ExternalLink size={12} /> View</>}
-                          </motion.button>
+                          </PressableButton>
                         </div>
                       </div>
                     </div>
-                  </motion.div>
+                  </SpotlightCard>
+                </Reveal>
                 ))}
               </div>
             )
