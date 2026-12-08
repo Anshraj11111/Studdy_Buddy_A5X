@@ -6,6 +6,8 @@ import GlowingQuestionMark from "../components/GlowingQuestionMark"
 import { Link, useNavigate } from "react-router-dom"
 import { Search, Trash2, Edit, Users, X, MessageCircle, Loader2, Plus, Bot, Send, Sparkles } from "lucide-react"
 import { useAuthStore } from "../store/authStore"
+import { SpotlightCard, PressableButton } from "../components/motion"
+import Reveal from "../components/Reveal"
 
 const STATUS_FILTERS = [
   { id: "all", label: "All", icon: "??" },
@@ -24,16 +26,27 @@ const TOPIC_COLORS = {
 
 function StatusBadge({ status }) {
   const cfg = {
-    open:     { bg: "#fef3c7", color: "#d97706", label: "Unsolved" },
-    resolved: { bg: "#d1fae5", color: "#059669", label: "Solved" },
-    matched:  { bg: "#dbeafe", color: "#3b82f6", label: "Matched" },
+    open:     { bg: "#fef3c7", color: "#d97706", label: "Unsolved", pulse: true },
+    resolved: { bg: "#d1fae5", color: "#059669", label: "Solved", pulse: false },
+    matched:  { bg: "#dbeafe", color: "#3b82f6", label: "Matched", pulse: true },
   }
   const c = cfg[status] || cfg.open
   return (
-    <span className="text-xs px-2.5 py-1 rounded-md font-medium"
-      style={{ background: c.bg, color: c.color }}>
+    <motion.span 
+      className="text-xs px-2.5 py-1 rounded-md font-medium inline-flex items-center gap-1.5"
+      style={{ background: c.bg, color: c.color }}
+      whileHover={{ scale: 1.05 }}
+    >
+      {c.pulse && (
+        <motion.span
+          className="w-1.5 h-1.5 rounded-full"
+          style={{ background: c.color }}
+          animate={{ scale: [1, 1.3, 1], opacity: [1, 0.6, 1] }}
+          transition={{ duration: 2, repeat: Infinity }}
+        />
+      )}
       {c.label}
-    </span>
+    </motion.span>
   )
 }
 
@@ -204,22 +217,23 @@ export default function Doubts() {
           </div>
           <div className="flex gap-3 w-full sm:w-auto">
             {/* Ask AI Button */}
-            <motion.button 
-              whileHover={{ scale: 1.02 }} 
-              whileTap={{ scale: 0.98 }}
+            <PressableButton 
               onClick={handleOpenAIChat}
               className="flex items-center justify-center gap-2 px-5 py-2.5 text-white text-sm font-semibold rounded-lg transition-all"
-              style={{ background: "#6366f1", boxShadow: "0 2px 8px rgba(99,102,241,0.3)" }}>
+              style={{ background: "#6366f1", boxShadow: "0 2px 8px rgba(99,102,241,0.3)" }}
+            >
+              <Bot size={16} />
               Ask AI
-            </motion.button>
+            </PressableButton>
             
             {/* Post Doubt Button */}
             <Link to="/doubts/new" className="flex-1 sm:flex-initial">
-              <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+              <PressableButton
                 className="w-full flex items-center justify-center gap-2 px-5 py-2.5 text-white text-sm font-semibold rounded-lg transition-all"
-                style={{ background: "#6366f1", boxShadow: "0 2px 8px rgba(99,102,241,0.3)" }}>
+                style={{ background: "#6366f1", boxShadow: "0 2px 8px rgba(99,102,241,0.3)" }}
+              >
                 <Plus size={16} />Post Doubt
-              </motion.button>
+              </PressableButton>
             </Link>
           </div>
         </motion.div>
@@ -286,64 +300,72 @@ export default function Doubts() {
           </div>
         ) : doubts.length > 0 ? (
           <div className="space-y-3">
-            {doubts.map((doubt, i) => (
-              <motion.div key={doubt._id}
-                initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: Math.min(i * 0.05, 0.3), type: "spring", stiffness: 200 }}
-                className="group rounded-xl p-3 sm:p-4 transition-all hover:shadow-md"
-                style={{ 
-                  background: "var(--bg-secondary)", 
-                  border: "1px solid var(--border-primary)"
-                }}>
-                <div className="flex items-start justify-between gap-2 sm:gap-4">
-                  <div className="flex-1 min-w-0 overflow-hidden">
-                    <h3 className="font-semibold text-sm sm:text-base mb-1.5 line-clamp-2 transition-colors break-words"
-                      style={{ color: "#6366f1" }}>
-                      {doubt.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm line-clamp-2 mb-3 text-theme-secondary break-words">
-                      {doubt.description}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <StatusBadge status={doubt.status} />
-                      <span className="px-2 py-0.5 rounded-md text-xs font-medium truncate max-w-[120px] sm:max-w-none"
-                        style={{ background: `${TOPIC_COLORS[doubt.topic] || "#6366f1"}20`, color: TOPIC_COLORS[doubt.topic] || "#6366f1" }}>
-                        {doubt.topic}
-                      </span>
-                      <span className="flex items-center gap-1 text-xs text-theme-tertiary flex-shrink-0">
-                        <MessageCircle size={12} />{doubt.replies?.length || 0}
-                      </span>
-                      {doubt.status === "matched" && (
-                        <button onClick={e => handleViewMatch(doubt, e)}
-                          className="flex items-center gap-1 px-2 sm:px-2.5 py-1 text-xs font-medium rounded-md transition-all hover:opacity-80 flex-shrink-0"
-                          style={{ background: "#dbeafe", color: "#3b82f6" }}>
-                          <Users size={12} />
-                          <span className="hidden sm:inline">matched • tap to view</span>
-                          <span className="sm:hidden">view</span>
-                        </button>
-                      )}
-                    </div>
-                  </div>
+            {doubts.map((doubt, i) => {
+              // Status-based spotlight color
+              const spotlightColor = 
+                doubt.status === 'resolved' ? '#059669' : // Green for solved
+                doubt.status === 'matched' ? '#3b82f6' :  // Blue for matched
+                '#d97706'; // Amber for open/unsolved
+              
+              return (
+                <Reveal key={doubt._id} delay={i * 0.06}>
+                  <SpotlightCard
+                    className="group rounded-xl p-3 sm:p-4 transition-all"
+                    spotlightColor={spotlightColor}
+                  >
+                    <div className="flex items-start justify-between gap-2 sm:gap-4">
+                      <div className="flex-1 min-w-0 overflow-hidden">
+                        <h3 className="font-semibold text-sm sm:text-base mb-1.5 line-clamp-2 transition-colors break-words"
+                          style={{ color: "#6366f1" }}>
+                          {doubt.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm line-clamp-2 mb-3 text-theme-secondary break-words">
+                          {doubt.description}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <StatusBadge status={doubt.status} />
+                          <span className="px-2 py-0.5 rounded-md text-xs font-medium truncate max-w-[120px] sm:max-w-none"
+                            style={{ background: `${TOPIC_COLORS[doubt.topic] || "#6366f1"}20`, color: TOPIC_COLORS[doubt.topic] || "#6366f1" }}>
+                            {doubt.topic}
+                          </span>
+                          <span className="flex items-center gap-1 text-xs text-theme-tertiary flex-shrink-0">
+                            <MessageCircle size={12} />{doubt.replies?.length || 0}
+                          </span>
+                          {doubt.status === "matched" && (
+                            <PressableButton 
+                              onClick={e => handleViewMatch(doubt, e)}
+                              className="flex items-center gap-1 px-2 sm:px-2.5 py-1 text-xs font-medium rounded-md transition-all flex-shrink-0"
+                              style={{ background: "#dbeafe", color: "#3b82f6" }}
+                            >
+                              <Users size={12} />
+                              <span className="hidden sm:inline">matched • tap to view</span>
+                              <span className="sm:hidden">view</span>
+                            </PressableButton>
+                          )}
+                        </div>
+                      </div>
 
-                  {/* Actions */}
-                  <div className="flex flex-col gap-1 sm:gap-1.5 flex-shrink-0">
-                    <Link to={`/doubts/${doubt._id}/edit`}>
-                      <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                        className="p-1.5 sm:p-2 rounded-lg transition-colors"
-                        style={{ background: "transparent", color: "#6366f1" }}>
-                        <Edit size={14} className="sm:w-4 sm:h-4" />
-                      </motion.button>
-                    </Link>
-                    <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                      onClick={e => handleDelete(doubt._id, e)}
-                      className="p-1.5 sm:p-2 rounded-lg transition-colors"
-                      style={{ background: "transparent", color: "#ef4444" }}>
-                      <Trash2 size={14} className="sm:w-4 sm:h-4" />
-                    </motion.button>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
+                      {/* Actions */}
+                      <div className="flex flex-col gap-1 sm:gap-1.5 flex-shrink-0">
+                        <Link to={`/doubts/${doubt._id}/edit`}>
+                          <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+                            className="p-1.5 sm:p-2 rounded-lg transition-colors"
+                            style={{ background: "transparent", color: "#6366f1" }}>
+                            <Edit size={14} className="sm:w-4 sm:h-4" />
+                          </motion.button>
+                        </Link>
+                        <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+                          onClick={e => handleDelete(doubt._id, e)}
+                          className="p-1.5 sm:p-2 rounded-lg transition-colors"
+                          style={{ background: "transparent", color: "#ef4444" }}>
+                          <Trash2 size={14} className="sm:w-4 sm:h-4" />
+                        </motion.button>
+                      </div>
+                    </div>
+                  </SpotlightCard>
+                </Reveal>
+              );
+            })}
           </div>
         ) : (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
@@ -356,11 +378,12 @@ export default function Doubts() {
             <p className="text-theme-primary font-semibold mb-1">No doubts found</p>
             <p className="text-sm mb-5 text-theme-secondary">Post your first doubt to get started</p>
             <Link to="/doubts/new">
-              <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+              <PressableButton
                 className="px-5 py-2.5 text-white font-semibold rounded-lg text-sm"
-                style={{ background: "#6366f1", boxShadow: "0 2px 8px rgba(99,102,241,0.3)" }}>
+                style={{ background: "#6366f1", boxShadow: "0 2px 8px rgba(99,102,241,0.3)" }}
+              >
                 Post a Doubt
-              </motion.button>
+              </PressableButton>
             </Link>
           </motion.div>
         )}

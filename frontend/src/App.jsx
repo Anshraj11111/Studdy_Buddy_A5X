@@ -36,6 +36,8 @@ const VideoCall         = lazy(() => import('./pages/VideoCall'))
 const AIBot             = lazy(() => import('./pages/AIBot'))
 const Settings          = lazy(() => import('./pages/Settings'))
 const AdminPanel        = lazy(() => import('./pages/AdminPanel'))
+// Phone Auth Test (Future use - Firebase Blaze Plan required)
+// const PhoneAuthTest     = lazy(() => import('./pages/PhoneAuthTest'))
 const Rewards           = lazy(() => import('./pages/Rewards'))
 const GeneralGroup      = lazy(() => import('./pages/GeneralGroup'))
 const Broadcast         = lazy(() => import('./pages/Broadcast'))
@@ -80,6 +82,7 @@ function AppShell() {
   const { fetch: fetchNotifications, addNew } = useNotificationStore()
   const { pathname } = useLocation()
   const isAdminRoute = pathname === '/admin'
+  // const isPhoneTestRoute = pathname === '/phone-auth-test' // Commented - Future use
   
   // Disable smooth scrolling - native scroll is more responsive
   // useSmoothScroll(false)
@@ -189,6 +192,9 @@ function AppShell() {
 
           {/* Admin — standalone, no navbar */}
           <Route path="/admin" element={<AdminPanel />} />
+          
+          {/* Phone Auth Test Page - Commented for future use (Firebase Blaze Plan required) */}
+          {/* <Route path="/phone-auth-test" element={<PhoneAuthTest />} /> */}
 
           {/* Default - Landing page for visitors, dashboard for logged-in users */}
           <Route

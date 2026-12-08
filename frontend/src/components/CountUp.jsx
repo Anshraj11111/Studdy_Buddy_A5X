@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useInView } from 'framer-motion';
+import { DURATION } from './motion/constants';
 
 const CountUp = ({ 
   end, 
-  duration = 2, 
+  duration = DURATION.countUp,
   prefix = '', 
   suffix = '',
   decimals = 0,
@@ -25,7 +26,7 @@ const CountUp = ({
         if (!startTime) startTime = currentTime;
         const progress = Math.min((currentTime - startTime) / (duration * 1000), 1);
 
-        // Easing function (ease-out)
+        // Easing function (ease-out cubic)
         const easedProgress = 1 - Math.pow(1 - progress, 3);
         const currentCount = Math.floor(easedProgress * end);
 

@@ -1,0 +1,24 @@
+# Backend (separate repo)
+backend/
+
+# Frontend nested duplicates
+frontend/backend/
+frontend/frontend/
+
+# IDE
+.vscode/
+.idea/
+.kiro/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Build
+dist/
+node_modules/
+
+# Logs
+*.log
+logs/
