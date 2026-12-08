@@ -1724,15 +1724,68 @@ function PostCard({ post, user, onLike, onDelete, onComment, onFollow, onUpdate,
 
         {/* Actions */}
         <div className="flex items-center gap-2">
-          <button onClick={() => onLike(post._id)}
-            className="flex-1 flex items-center justify-center gap-2 py-2 text-sm font-semibold rounded-lg transition"
+          {/* Like Button with Sparkle Animation */}
+          <button 
+            onClick={() => onLike(post._id)}
+            className="flex-1 flex items-center justify-center gap-2 py-2 text-sm font-semibold rounded-lg transition relative overflow-visible"
             style={{ 
               background: isLiked ? '#fee2e2' : 'var(--bg-primary)', 
               color: isLiked ? '#ef4444' : 'var(--text-tertiary)',
               border: `1px solid ${isLiked ? '#fecaca' : 'var(--border-primary)'}`
             }}>
-            <Heart size={15} fill={isLiked ? 'currentColor' : 'none'} /> Like
+            <motion.div
+              key={isLiked ? 'liked' : 'unliked'}
+              animate={{
+                scale: isLiked ? [1, 1.3, 1] : 1,
+                rotate: isLiked ? [0, -15, 15, 0] : 0
+              }}
+              transition={{ duration: 0.5, ease: 'easeOut' }}
+              className="relative"
+              style={{ overflow: 'visible' }}
+            >
+              <Heart size={15} fill={isLiked ? 'currentColor' : 'none'} />
+              
+              {/* Sparkle Effect on Like */}
+              <AnimatePresence>
+                {isLiked && (
+                  <div className="absolute inset-0 z-50 pointer-events-none" style={{ overflow: 'visible' }}>
+                    {Array.from({ length: 8 }).map((_, i) => {
+                      const angle = (i / 8) * Math.PI * 2;
+                      const distance = 30;
+                      const x = Math.cos(angle) * distance;
+                      const y = Math.sin(angle) * distance;
+                      const colors = ['#6366f1', '#f59e0b', '#ec4899'];
+                      
+                      return (
+                        <motion.div
+                          key={`sparkle-${i}`}
+                          className="absolute"
+                          initial={{ x: 0, y: 0, scale: 1, opacity: 1 }}
+                          animate={{ x, y, scale: 0, opacity: 0 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.6, ease: 'easeOut' }}
+                          style={{
+                            width: '6px',
+                            height: '6px',
+                            borderRadius: '50%',
+                            backgroundColor: colors[i % colors.length],
+                            position: 'absolute',
+                            left: '50%',
+                            top: '50%',
+                            marginLeft: '-3px',
+                            marginTop: '-3px',
+                            pointerEvents: 'none'
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+            Like
           </button>
+          
           <button onClick={() => setShowComments(v => !v)}
             className="flex-1 flex items-center justify-center gap-2 py-2 text-sm font-semibold rounded-lg transition text-theme-tertiary"
             style={{ background: 'var(--bg-primary)', border: '1px solid var(--border-primary)' }}>

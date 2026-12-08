@@ -44,6 +44,8 @@ const Broadcast         = lazy(() => import('./pages/Broadcast'))
 const BroadcastLive     = lazy(() => import('./pages/BroadcastLive'))
 const SchoolChannel     = lazy(() => import('./pages/SchoolChannel'))
 const SchoolChannelAdmin = lazy(() => import('./pages/SchoolChannelAdmin'))
+const MicroInteractionsDemo = lazy(() => import('./pages/MicroInteractionsDemo'))
+const LikeTest = lazy(() => import('./pages/LikeTest'))
 
 // Prefetch most-used pages so navigation is instant
 const prefetchPages = () => {
@@ -185,6 +187,10 @@ function AppShell() {
           <Route path="/broadcast-live" element={<ProtectedRoute><BroadcastLive /></ProtectedRoute>} />
           <Route path="/school-channel" element={<ProtectedRoute><SchoolChannel /></ProtectedRoute>} />
           <Route path="/school-channel-admin" element={<ProtectedRoute><SchoolChannelAdmin /></ProtectedRoute>} />
+
+          {/* Demo Page - Testing Micro-interactions */}
+          <Route path="/micro-demo" element={<MicroInteractionsDemo />} />
+          <Route path="/like-test" element={<LikeTest />} />
 
           {/* Legal Pages - Public */}
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
