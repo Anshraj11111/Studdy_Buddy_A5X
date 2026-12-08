@@ -13,9 +13,11 @@ frontend/frontend/
 /postcss.config.js
 /tailwind.config.js
 /vite.config.js
-/vercel.json
 /src/
 /public/
+
+# EXCEPT: Root vercel.json is needed for deployment
+!vercel.json
 
 # IDE
 .vscode/
