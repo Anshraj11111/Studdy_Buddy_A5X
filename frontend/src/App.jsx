@@ -46,6 +46,7 @@ const SchoolChannel     = lazy(() => import('./pages/SchoolChannel'))
 const SchoolChannelAdmin = lazy(() => import('./pages/SchoolChannelAdmin'))
 const MicroInteractionsDemo = lazy(() => import('./pages/MicroInteractionsDemo'))
 const LikeTest = lazy(() => import('./pages/LikeTest'))
+const LearningMap = lazy(() => import('./pages/ResourcesNewMap'))
 
 // Prefetch most-used pages so navigation is instant
 const prefetchPages = () => {
@@ -177,6 +178,9 @@ function AppShell() {
           <Route path="/chat/:roomId" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
           <Route path="/video-call/:roomId" element={<ProtectedRoute><VideoCall /></ProtectedRoute>} />
           <Route path="/resources" element={<ProtectedRoute><Resources /></ProtectedRoute>} />
+          <Route path="/resources/course/:courseId/map" element={<ProtectedRoute><LearningMap /></ProtectedRoute>} />
+          <Route path="/resources/course/:courseId/lecture/:lectureId/player" element={<ProtectedRoute><LearningMap /></ProtectedRoute>} />
+          <Route path="/resources/course/:courseId/lecture/:lectureId/quiz" element={<ProtectedRoute><LearningMap /></ProtectedRoute>} />
           <Route path="/community" element={<ProtectedRoute><PostRedirect /></ProtectedRoute>} />
           <Route path="/communities" element={<ProtectedRoute><Communities /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />

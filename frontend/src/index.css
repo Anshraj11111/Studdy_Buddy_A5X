@@ -1,3 +1,6 @@
+/* Import Google Fonts - must be first */
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700;800&family=Nunito:wght@400;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap');
+
 @import './theme/tokens.css';
 
 @tailwind base;
@@ -309,4 +312,48 @@ html, body {
 
 ::view-transition-new(root) {
   z-index: 2;
+}
+
+
+/* ============================================
+   DUOLINGO-STYLE LEARNING MAP FONTS & ANIMATIONS
+   ============================================ */
+
+@layer utilities {
+  /* Font families */
+  .font-baloo {
+    font-family: 'Baloo 2', cursive;
+  }
+  
+  .font-nunito {
+    font-family: 'Nunito', sans-serif;
+  }
+  
+  /* Safe area padding for notched phones */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+  
+  /* Pulse animation for current node */
+  @keyframes pulse {
+    0%, 100% {
+      box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.7);
+    }
+    50% {
+      box-shadow: 0 0 0 20px rgba(124, 58, 237, 0);
+    }
+  }
+  
+  /* Respect reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }

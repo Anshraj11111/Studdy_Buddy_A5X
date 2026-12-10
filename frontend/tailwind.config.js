@@ -40,6 +40,9 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        poppins: ['Poppins', 'Inter', 'sans-serif'],
+        baloo: ['Baloo 2', 'cursive'],
+        nunito: ['Nunito', 'sans-serif'],
       },
       borderRadius: {
         'sm': 'var(--radius-sm)',

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import SEO from '../components/SEO';
 import { 
   ArrowLeft, Search, ChevronRight, Info, Hexagon, 
@@ -1844,6 +1845,7 @@ function TopNavbar({ title, onBack, showSearch = false, onSearchChange, currentV
 ========================================================= */
 
 function CourseCard({ course, onOpen }) {
+  const navigate = useNavigate();
   const { user } = useAuthStore();
   const isEnrolled = course.enrollment !== null;
   
@@ -1852,12 +1854,22 @@ function CourseCard({ course, onOpen }) {
   const hasSchoolAccess = user?.hasFreeAccess;
   const isLocked = course.isPremium && !hasSchoolAccess && !user?.hasPremiumAccess && !isEnrolled && user?.role !== 'mentor';
 
+  const handleClick = () => {
+    // If enrolled, go to learning map
+    if (isEnrolled) {
+      navigate(`/resources/course/${course._id}/map`);
+    } else {
+      // Otherwise open enrollment modal
+      onOpen(course);
+    }
+  };
+
   return (
     <motion.article
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className="group overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-[0_4px_20px_rgba(15,23,42,0.07)] transition hover:-translate-y-1 hover:shadow-lg cursor-pointer"
-      onClick={() => onOpen(course)}
+      onClick={handleClick}
     >
       {/* Thumbnail */}
       <div className="relative h-[180px] overflow-hidden bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50">
